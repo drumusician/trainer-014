@@ -743,10 +743,10 @@ const landing = {
 		'Blaadje houdt je opstelling, je wissels en de speeltijd bij terwijl jij coacht. Een wissel kost twee tikken, en na afloop weet je precies wie hoe lang heeft gespeeld.',
 	heroSmall: 'Gratis proberen · geen account nodig · werkt zonder bereik',
 
-	shotMatchAlt: 'Het wedstrijdscherm met de opstelling op een veld en de bank ernaast',
-	shotPlayersAlt: 'Het spelersoverzicht met speeltijd en presentie per speler',
+	shotMatchAlt: 'Het wedstrijdscherm tijdens de eerste helft: de opstelling op het veld met de minuten onder elke naam, en de bank ernaast',
+	shotPlayersAlt: 'Het seizoensoverzicht met per speler de minuten, de wedstrijden en de doelpunten',
 	shotPlayersCaption:
-		'Na een paar weken staat het allemaal in één lijst: gespeelde minuten per speler, en hoe vaak ze op de training waren.',
+		'Na een paar weken staat het in één lijst: per speler de minuten, de wedstrijden en de doelpunten. Minuten in het doel staan er apart bij.',
 
 	blocks: {
 		substitutions: {

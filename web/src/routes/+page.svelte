@@ -50,7 +50,7 @@
 	</section>
 
 	<section class="plaat">
-		<img src="/scherm-wedstrijd.png" width="390" height="700" alt={text.landing.shotMatchAlt} />
+		<img src="/scherm-wedstrijd.png" width="390" height="848" alt={text.landing.shotMatchAlt} />
 	</section>
 
 	<section class="blokken">
@@ -93,7 +93,7 @@
 	</section>
 
 	<section class="plaat smal">
-		<img src="/scherm-spelers.png" width="390" height="700" loading="lazy" alt={text.landing.shotPlayersAlt} />
+		<img src="/scherm-spelers.png" width="390" height="848" loading="lazy" alt={text.landing.shotPlayersAlt} />
 		<p class="onderschrift">
 			{text.landing.shotPlayersCaption}
 		</p>

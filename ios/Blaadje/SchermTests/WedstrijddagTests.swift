@@ -449,5 +449,25 @@ final class WedstrijddagTests: XCTestCase {
         sleep(1)
         beeld("r6-meer-onder")
     }
-}
 
+    /// De plaatjes voor blaadje.app: een lopende wedstrijd en het seizoen (met BEELDEN).
+    func testSchermenVoorDeWebsite() {
+        app.launchArguments = ["-proef-seizoen"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Verder met de wedstrijd"].waitForExistence(timeout: 5))
+        beeld("site-begin")
+        app.buttons["Verder met de wedstrijd"].tap()
+        sleep(2)
+        beeld("site-wedstrijd")
+        app.terminate()
+        app.launchArguments = ["-proef-seizoen", "-proef-geen-wedstrijd"]
+        app.launch()
+        app.tabBars.buttons["Seizoen"].tap()
+        app.buttons["Spelers"].tap()
+        sleep(1)
+        beeld("site-spelers")
+        app.buttons["Wedstrijden"].tap()
+        sleep(1)
+        beeld("site-wedstrijden")
+    }
+}

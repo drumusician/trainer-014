@@ -12,6 +12,7 @@ enum Proefstand {
         if args.contains("-proef-klok") { Vergrendelklok.aan = true }
         if args.contains("-proef-leeg") { return AppModel(bestand: nil, toestand: emptyState()) }
         if args.contains("-proef-team") { return AppModel(bestand: nil, toestand: team()) }
+        if args.contains("-proef-seizoen") { return AppModel(bestand: nil, toestand: seizoen()) }
         Vergrendelklok.aan = true
         return AppModel()
     }
@@ -77,6 +78,84 @@ enum Proefstand {
             lineup: Lineup(plekken.enumerated().map { i, plek in (plek, "p\(i + 1)") }),
             bench: ["p12", "p13", "p14"]
         )
+        return t
+    }
+
+    /// Met `-proef-seizoen`: het team van hierboven met een half seizoen erin en een
+    /// wedstrijd die net loopt. Voor de schermafdrukken op blaadje.app; alles gaat
+    /// via dezelfde acties als in de app, dus de speeltijd klopt echt.
+    @MainActor
+    static func seizoen(nu: Date = Date()) -> AppState {
+        var t = team()
+        let ms = nu.timeIntervalSince1970 * 1000
+        let minuut = 60_000.0
+        // Wedstrijden op zaterdag, trainingen op dinsdag, vanaf de laatste zaterdag terug.
+        let weekdag = Calendar(identifier: .gregorian).component(.weekday, from: nu)
+        let zaterdag = nu.addingTimeInterval(-Double(weekdag % 7) * 86_400)
+        func dag(_ wekenTerug: Int, _ dagenEerder: Int = 0) -> String {
+            AppModel.tekst(zaterdag.addingTimeInterval(-Double(wekenTerug * 7 + dagenEerder) * 86_400))
+        }
+        // (tegenstander, thuis, doelpunten: minuut, van ons, wie) en wie er wanneer in kwam.
+        typealias Wissel = (minuut: Double, plek: String, in: String)
+        let gespeeld: [(String, Bool, [(Double, Bool, String?)], [Wissel], [String])] = [
+            ("Zeeburgia", true, [(12, true, "p9"), (31, false, nil), (58, true, "p10")],
+             [(20, "SP", "p12"), (35, "MC", "p13"), (50, "LV", "p10")], []),
+            ("AFC", false, [(8, false, nil), (40, true, "p7"), (66, true, "p12")],
+             [(25, "RB", "p12"), (35, "RV", "p14"), (55, "ML", "p9")], ["p5"]),
+            ("Diemen", true, [(22, true, "p11"), (47, true, "p6"), (61, false, nil), (69, true, "p13")],
+             [(20, "LB", "p13"), (35, "CVr", "p12"), (52, "MR", "p11")], []),
+            ("Waterwijk", false, [(15, false, nil), (55, false, nil)],
+             [(18, "MC", "p12"), (35, "SP", "p13"), (50, "RV", "p7")], ["p13"]),
+            ("Buitenveldert", true, [(5, true, "p10"), (33, true, "p9"), (44, false, nil)],
+             [(22, "ML", "p14"), (35, "LB", "p12"), (54, "SP", "p8")], []),
+            ("Ouder-Amstel", false, [(28, true, "p6"), (63, true, "p12")],
+             [(17, "RV", "p12"), (35, "MR", "p13"), (48, "CVl", "p5")], ["p4"]),
+        ]
+        for (i, w) in gespeeld.enumerated() {
+            let datum = dag(gespeeld.count - i)
+            let begin = ms - Double(gespeeld.count - i) * 7 * 86_400_000
+            MatchActions.nieuwe(&t, opponent: w.0, home: w.1, vandaag: datum)
+            for afwezig in w.4 { MatchActions.setAbsent(&t, spelerId: afwezig, absent: true) }
+            ClockActions.toggleRunning(&t.match, nu: begin, vandaag: datum)
+            var gebeurd: [(Double, () -> Void)] = []
+            for g in w.2 {
+                let op = begin + g.0 * minuut + (g.0 > 35 ? 10 * minuut : 0)
+                gebeurd.append((op, { if g.1 { MatchEventActions.goal(&t.match, nu: op, spelerId: g.2) } else { MatchEventActions.concede(&t.match, nu: op) } }))
+            }
+            for x in w.3 {
+                let op = begin + x.minuut * minuut + (x.minuut >= 35 ? 10 * minuut : 0)
+                gebeurd.append((op, {
+                    guard let m = t.match, m.bench.contains(x.in) else { return }
+                    MatchEventActions.putOnPosition(&t.match, nu: op, position: x.plek, spelerId: x.in)
+                }))
+            }
+            let rust = begin + 35 * minuut
+            gebeurd.append((rust, { ClockActions.togglePart(&t.match, nu: rust, vandaag: datum) }))
+            gebeurd.append((rust + 10 * minuut, { ClockActions.togglePart(&t.match, nu: rust + 10 * minuut, vandaag: datum) }))
+            for (_, doe) in gebeurd.sorted(by: { $0.0 < $1.0 }) { doe() }
+            let eind = begin + 80 * minuut
+            MatchActions.finish(&t.match, nu: eind)
+            MatchActions.archiveMatch(&t, nu: eind)
+            t.match = nil
+        }
+
+        // Elke week een training, met af en toe iemand afgemeld of niet gekomen.
+        for week in (1...8).reversed() {
+            let training = TrainingActions.newTraining(&t, vandaag: dag(week - 1, 4), nieuwId: { "t\(week)" })
+            for (n, speler) in ["p3", "p8", "p12", "p5", "p13", "p2", "p11", "p14"].enumerated() where (n + week) % 3 == 0 {
+                TrainingActions.cycleAttendance(&t, trainingId: training.id, speler)
+                if (n + week) % 2 == 0 { TrainingActions.cycleAttendance(&t, trainingId: training.id, speler) }
+            }
+        }
+
+        if ProcessInfo.processInfo.arguments.contains("-proef-geen-wedstrijd") { return t }
+        // Vandaag: 23 minuten gespeeld, één wissel gedaan, 1-0 voor.
+        let vandaag = AppModel.tekst(nu)
+        let begin = ms - 23 * minuut
+        MatchActions.nieuwe(&t, opponent: "Sparta", home: true, vandaag: vandaag)
+        ClockActions.toggleRunning(&t.match, nu: begin, vandaag: vandaag)
+        MatchEventActions.goal(&t.match, nu: begin + 14 * minuut, spelerId: "p9")
+        MatchEventActions.putOnPosition(&t.match, nu: begin + 18 * minuut, position: "SP", spelerId: "p12")
         return t
     }
 }
