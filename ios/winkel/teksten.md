@@ -109,6 +109,11 @@ Aanmelden nodig: **ja**.
 | Gebruikersnaam | `review@blaadje.app` |
 | Wachtwoord | het cijferwachtwoord uit Supabase |
 
+Het account en zijn team maak je zo: voeg in Supabase de gebruiker toe
+(Authentication → Users → Add user, **Auto Confirm User** aan), met een
+wachtwoord van **alleen cijfers**, want de app toont een cijfertoetsenbord. Draai
+daarna `supabase/review.sql`.
+
 Notitie:
 
 ```
