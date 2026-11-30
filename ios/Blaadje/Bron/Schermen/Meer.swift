@@ -15,7 +15,8 @@ struct Meer: View {
         NavigationStack {
             Form {
                 if Account.beschikbaar { AccountKaart() }
-                if TeamAbonnement.teKoop { abonnementDeel }
+                // Kopen is voor een team, en dat is er pas na het inloggen.
+                if account.huidigTeam != nil || TeamAbonnement.proef { abonnementDeel }
                 Section {
                     Button { linkPlakken = true } label: { Label("Een team volgen", systemImage: "bell") }
                 } footer: {
@@ -50,7 +51,7 @@ struct Meer: View {
                 Button {
                     Task { await abonnement.koop(team: account.huidigTeam ?? "") }
                 } label: {
-                    Text((abonnement.status?.aan == true ? "Koop het volgende seizoen" : "Zet het team aan voor dit seizoen")
+                    Text(knopTekst
                         + (abonnement.prijs.map { " · \($0)" } ?? ""))
                 }
                 .disabled(abonnement.bezig || abonnement.prijs == nil)
@@ -66,10 +67,15 @@ struct Meer: View {
         } header: {
             Text("Teamseizoen")
         } footer: {
-            Text(abonnement.status?.aan == true && abonnement.status?.kopen() == true
+            Text(abonnement.status?.gekocht() == true && abonnement.status?.kopen() == true
                 ? "Het seizoen loopt tot en met 31 juli. Koop je nu, dan staat het team ook volgend seizoen aan."
-                : "Eén aankoop voor het hele team, tot en met 31 juli.")
+                : "Eén aankoop voor het hele team, tot en met 31 juli. Ouders met een iPhone volgen dan gratis mee.")
         }
-        .task { await abonnement.ververs() }
+        .task(id: account.huidigTeam) { await abonnement.ververs() }
+    }
+
+    private var knopTekst: String {
+        if abonnement.status?.gekocht() == true { return "Koop het volgende seizoen" }
+        return abonnement.status?.aan == true ? "Koop dit seizoen" : "Zet het team aan voor dit seizoen"
     }
 }

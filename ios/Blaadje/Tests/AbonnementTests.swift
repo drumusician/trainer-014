@@ -70,6 +70,11 @@ final class AbonnementTests: XCTestCase {
         let nu = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-10-14T12:00:00Z"))
         let seizoen = try XCTUnwrap(TeamAbonnement.Status.lees(Data(#"{"aan":true,"abonnement_tot":"2027-07-31T22:00:00+00:00"}"#.utf8)))
         XCTAssertEqual(seizoen.tekst(nu: nu), "Het team staat aan tot en met 31 juli 2027.")
+        XCTAssertTrue(seizoen.gekocht(nu: nu))
+        let gratis = try XCTUnwrap(TeamAbonnement.Status.lees(Data(#"{"aan":true,"abonnement_tot":null}"#.utf8)))
+        XCTAssertEqual(gratis.tekst(nu: nu), "Het team staat aan: tot januari is alles gratis.")
+        XCTAssertFalse(gratis.gekocht(nu: nu))
+        XCTAssertTrue(gratis.kopen(nu: nu), "wie wil, koopt al vóór januari")
         let uit = try XCTUnwrap(TeamAbonnement.Status.lees(Data(#"{"aan":false,"abonnement_tot":null}"#.utf8)))
         XCTAssertTrue(uit.tekst(nu: nu).hasPrefix("Het team staat uit"))
     }

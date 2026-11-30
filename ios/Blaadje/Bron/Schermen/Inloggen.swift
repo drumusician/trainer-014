@@ -164,7 +164,7 @@ struct OudersErbij: View {
     @State private var inloggen = false
     let deel: () -> Void
 
-    private var ingelogd: Bool { account.huidigTeam != nil || ProcessInfo.processInfo.arguments.contains("-proef-abonnement") }
+    private var ingelogd: Bool { account.huidigTeam != nil || TeamAbonnement.proef }
     private var aan: Bool { abonnement.status?.aan == true }
 
     var body: some View {
@@ -191,7 +191,7 @@ struct OudersErbij: View {
         } header: {
             Text("Ouders erbij")
         } footer: {
-            Text("Ouders volgen de wedstrijd live, zien het programma en wie wat regelt, en krijgen een herinnering voor hun taak.")
+            Text("Ouders met een iPhone volgen de wedstrijd live, zien het programma en wie wat regelt, en krijgen een herinnering voor hun taak.")
         }
         .sheet(isPresented: $inloggen) { Inloggen() }
         .task(id: account.huidigTeam) { await abonnement.ververs() }

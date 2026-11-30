@@ -14,10 +14,8 @@ import StoreKit
 final class TeamAbonnement {
     static let product = "app.blaadje.ios.seizoen"
 
-    /// Kopen in de app komt pas in de update van december: tot januari is alles
-    /// gratis (`gratis_tot` in supabase/abonnement.sql). Tot dan staat het deel bij
-    /// Meer er alleen in de schermtests.
-    static var teKoop: Bool { ProcessInfo.processInfo.arguments.contains("-proef-abonnement") }
+    /// In de schermtests: doen alsof er een ingelogd team is.
+    static var proef: Bool { ProcessInfo.processInfo.arguments.contains("-proef-abonnement") }
 
     struct Status: Equatable {
         var aan: Bool
@@ -42,8 +40,14 @@ final class TeamAbonnement {
             f.dateFormat = "d MMMM yyyy"
             // Tot en met 31 juli: op de server is het 1 augustus, 0:00.
             if let tot = abonnementTot, tot > nu { return "Het team staat aan tot en met \(f.string(from: tot.addingTimeInterval(-1)))." }
-            if aan { return "Het team staat aan." }
+            // Aan zonder aankoop kan alleen in de gratis periode (`gratis_tot` op de server).
+            if aan { return "Het team staat aan: tot januari is alles gratis." }
             return "Het team staat uit. Zet het aan om ouders erbij te halen."
+        }
+
+        /// Is er een seizoen gekocht dat nu loopt?
+        func gekocht(nu: Date = Date()) -> Bool {
+            abonnementTot.map { $0 > nu } ?? false
         }
 
         /// Kopen kan als het team uit staat, en vanaf mei voor het volgende seizoen.

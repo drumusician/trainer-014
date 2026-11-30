@@ -743,7 +743,8 @@ const landing = {
 		'Blaadje houdt je opstelling, je wissels en de speeltijd bij terwijl jij coacht. Een wissel kost twee tikken, en na afloop weet je precies wie hoe lang heeft gespeeld.',
 	heroSmall: 'Gratis proberen · geen account nodig · werkt zonder bereik',
 
-	shotMatchAlt: 'Het wedstrijdscherm tijdens de eerste helft: de opstelling op het veld met de minuten onder elke naam, en de bank ernaast',
+	shotMatchAlt:
+		'Het wedstrijdscherm tijdens de eerste helft: de opstelling op het veld met de minuten onder elke naam, en de bank ernaast',
 	shotPlayersAlt: 'Het seizoensoverzicht met per speler de minuten, de wedstrijden en de doelpunten',
 	shotPlayersCaption:
 		'Na een paar weken staat het in één lijst: per speler de minuten, de wedstrijden en de doelpunten. Minuten in het doel staan er apart bij.',
@@ -793,17 +794,12 @@ const landing = {
 		{
 			bold: 'Tot januari: gratis.',
 			after:
-				'Blaadje is nieuw, en ik wil dat zoveel mogelijk trainers het dit najaar langs de lijn uitproberen. Alles werkt, zonder account.'
+				'Blaadje is nieuw, en ik wil dat zoveel mogelijk trainers het dit najaar langs de lijn uitproberen. Alles werkt.'
 		},
 		{
-			bold: 'Vanaf januari: € 9,99 voor de rest van het seizoen.',
+			bold: 'Vanaf januari: € 9,99 per team per seizoen.',
 			after:
-				'Per team, eenmalig. Daarmee krijg je een account, een backup in de cloud en toegang voor meerdere trainers van hetzelfde team. Je betaalt gewoon in de app.'
-		},
-		{
-			bold: 'Daarna: € 30 per seizoen',
-			after:
-				"(zo'n € 0,70 per wedstrijdweek). Het verlengt niet automatisch. Je team verandert elk seizoen, dus je beslist elk jaar opnieuw."
+				'De opstelling, de wissels en de speeltijd zijn gratis. Voor € 9,99 volgen alle ouders mee met de iPhone-app: ze zien het programma, kiezen taken en krijgen meldingen tijdens de wedstrijd. Eenmalig, je betaalt gewoon in de app. Een seizoen loopt tot en met 31 juli en verlengt niet automatisch, dus je beslist elk jaar opnieuw.'
 		}
 	],
 	priceClub: {
