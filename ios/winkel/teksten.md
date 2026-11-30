@@ -76,6 +76,10 @@ voetbal,trainer,coach,jeugd,opstelling,wisselschema,elftal,pupillen,wedstrijd,te
 
 ## De aankoop
 
+In App Store Connect: **Monetization → Subscriptions**, onderaan
+**Non-Renewing Subscriptions → Manage**. Dus niet onder *In-App Purchases*: daar
+staan alleen Consumable en Non-Consumable.
+
 | Veld | Waarde |
 |---|---|
 | Type | Non-Renewing Subscription |
