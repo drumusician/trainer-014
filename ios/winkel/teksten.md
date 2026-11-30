@@ -98,7 +98,7 @@ Gegevens worden niet gebruikt om te volgen (tracking: nee). Alles is voor
 | Contact Info → Email Address | ja |
 | User Content → Other User Content (namen van spelers, wedstrijden, taken) | ja |
 | Identifiers → Device ID (adres voor meldingen) | nee |
-| Purchases → Purchase History | nee |
+| Purchases → Purchase History | ja (de aankoop hangt aan een team met een account) |
 
 ## Gegevens voor de beoordelaar (App Review Information)
 
