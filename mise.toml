@@ -1,15 +1,15 @@
 [tools]
 node = "latest"
 
-# Blaadje staat in web/ (SvelteKit). Alles draait vanaf de repo-root.
+# De website staat in web/ (SvelteKit). Alles draait vanaf de repo-root.
 
 [tasks.dev]
-description = "Blaadje lokaal draaien op http://localhost:5173"
+description = "De website lokaal draaien op http://localhost:5173"
 dir = "web"
 run = "npm run dev"
 
 [tasks.build]
-description = "Blaadje bouwen naar web/build"
+description = "De website bouwen naar web/build"
 dir = "web"
 run = "npm run build"
 
@@ -19,7 +19,7 @@ dir = "web"
 run = "npm run preview -- --port 4173"
 
 [tasks.test]
-description = "Alle tests: de rekenkern en elk scherm"
+description = "De tests van de website"
 dir = "web"
 run = "npm run test"
 

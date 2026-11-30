@@ -1,5 +1,5 @@
-# Blaadje is een SvelteKit-app in web/, gebouwd naar statische bestanden.
-# De landingspagina staat op /, de app zelf op /app.
+# De website van Blaadje is een SvelteKit-project in web/, gebouwd naar statische
+# bestanden: de voorpagina, de privacyverklaring en de pagina voor ouders.
 [build]
   base = "web"
   # Niet alleen bouwen: eerst controleren. Zo kan een typefout of een omgevallen
@@ -11,47 +11,14 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Oude adressen van voor de verhuizing naar /app.
+# De webapp is weg (november 2026). Wie er nog heen gaat, komt op de voorpagina.
+# Tijdelijk (302), zodat het adres later weer vrij te gebruiken is.
 [[redirects]]
-  from = "/instellen"
-  to = "/app"
-  status = 301
+  from = "/app"
+  to = "/"
+  status = 302
 
 [[redirects]]
-  from = "/seizoen"
-  to = "/app/archief/seizoen"
-  status = 301
-
-[[redirects]]
-  from = "/wedstrijd"
-  to = "/app/wedstrijd"
-  status = 301
-
-[[redirects]]
-  from = "/team/*"
-  to = "/app/team/:splat"
-  status = 301
-
-[[redirects]]
-  from = "/archief/*"
-  to = "/app/archief/:splat"
-  status = 301
-
-[[redirects]]
-  from = "/trainingen/*"
-  to = "/app/trainingen/:splat"
-  status = 301
-
-[[redirects]]
-  from = "/meer"
-  to = "/app/meer"
-  status = 301
-
-# De app is een enkele pagina die zelf routeert. Alles wat geen bestand is gaat
-# naar de schil, zodat een diep adres als /app/archief/0 geen 404 geeft.
-# Let op: dat is 200.html en niet index.html, want index.html is de echte
-# landingspagina en die wordt vooraf gerenderd.
-[[redirects]]
-  from = "/*"
-  to = "/200.html"
-  status = 200
+  from = "/app/*"
+  to = "/"
+  status = 302

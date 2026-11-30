@@ -123,7 +123,7 @@ struct AccountKaart: View {
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Zet je team online").font(.headline)
-                    Text("Dan kunnen ouders meekijken, en staat je team ook op je andere telefoon en op blaadje.app.")
+                    Text("Dan kunnen ouders meekijken, en staat je team ook op je andere telefoon.")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 2)

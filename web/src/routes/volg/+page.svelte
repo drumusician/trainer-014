@@ -16,7 +16,7 @@
 	} from '$lib/volgen';
 
 	const t = text.follow;
-	const kinds: Record<string, string> = text.program.kinds;
+	const kinds: Record<string, string> = text.follow.kinds;
 
 	let phase = $state<'loading' | 'ready' | 'incomplete' | 'gone' | 'offline' | 'stopped'>('loading');
 	let page = $state<FollowPage | null>(null);
@@ -312,8 +312,13 @@
 <style>
 	.volg {
 		background: var(--bank);
+		min-height: 100dvh;
+		display: flex;
+		flex-direction: column;
 	}
 	.kolom {
+		width: 100%;
+		flex: 1;
 		max-width: 30rem;
 		margin: 0 auto;
 		padding: 16px 14px calc(40px + env(safe-area-inset-bottom));

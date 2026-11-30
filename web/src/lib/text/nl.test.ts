@@ -22,9 +22,9 @@ const zinnen = takken.filter((t) => typeof t.waarde === 'string');
 const sjablonen = takken.filter((t) => typeof t.waarde === 'function');
 
 describe('het woordenboek', () => {
-	it('bevat de hele app', () => {
-		expect(takken.length).toBeGreaterThan(150);
-		expect(sjablonen.length).toBeGreaterThan(20);
+	it('bevat de hele site', () => {
+		expect(takken.length).toBeGreaterThan(70);
+		expect(sjablonen.length).toBeGreaterThan(4);
 	});
 
 	it('heeft nergens een lege zin staan', () => {

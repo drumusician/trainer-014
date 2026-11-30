@@ -12,15 +12,12 @@ export default ts.config(
 	...svelte.configs.recommended,
 	{
 		languageOptions: {
-			/* __VERSIE__ wordt bij het bouwen ingevuld door Vite; zie vite.config.ts. */
-			globals: { ...globals.browser, ...globals.node, __VERSIE__: 'readonly' }
+			globals: { ...globals.browser, ...globals.node }
 		},
 		rules: {
 			/* Een naam die met _ begint is een bewuste weglating, meestal bij het
 			   destructureren van een veld dat juist níet mee mag. */
 			'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-			/* Vraagt om resolve() rond elke route. Verstandig, maar het raakt 48
-			   plekken en dat is een verbouwing, geen hek. Kandidaat voor later. */
 			'svelte/no-navigation-without-resolve': 'off'
 		}
 	},

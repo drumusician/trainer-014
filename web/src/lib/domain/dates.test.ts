@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { shortDate, datumMetJaar } from './dates';
+import { shortDate } from './dates';
 
 describe('datums', () => {
 	it('schrijft ze zoals je ze zegt', () => {
 		expect(shortDate('2026-09-04')).toBe('4 sep');
-		expect(datumMetJaar('2026-09-04')).toBe('4 september 2026');
 	});
 
 	it('rekent niet met tijdzones mis rond middernacht', () => {

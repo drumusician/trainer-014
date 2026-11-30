@@ -1,7 +1,7 @@
 # Blaadje voor iOS
 
-Een volledige herbouw in Swift en SwiftUI. De webapp in `web/` is de
-specificatie: dezelfde regels, ingericht zoals een iPhone-app hoort te werken.
+De app in Swift en SwiftUI. Hij is opgebouwd naar de webapp, die in november
+2026 is weggehaald (in git tot en met commit `885558d`).
 
 ```
 BlaadjeKern/   de rekenkern: pure Swift, geen schermen, wel tests
@@ -12,7 +12,7 @@ Blaadje/       de app
 
 Alles wat fout kán gaan zit hier: speeltijd terugrekenen uit de wissels,
 keeperminuten, formaties, seizoenstotalen, het verslag, back-up en overzetcode.
-Overgezet uit `web/src/lib/domain` en `web/src/lib/actions`, met de tests erbij.
+Overgezet uit de TypeScript van de webapp, met de tests erbij.
 
 ```
 cd BlaadjeKern && swift test

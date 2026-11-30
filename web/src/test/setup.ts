@@ -38,16 +38,3 @@ import { cleanup } from '@testing-library/svelte';
 import { afterEach } from 'vitest';
 
 afterEach(cleanup);
-
-/*
- * jsdom kent geen ResizeObserver, en Svelte gebruikt die voor bind:clientHeight.
- * De tabbalk meet zo zijn eigen hoogte. Voor een test is één meting bij het
- * aanzetten genoeg; de hoogte verandert daarna toch niet.
- */
-if (!('ResizeObserver' in globalThis)) {
-	(globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
-		observe() {}
-		unobserve() {}
-		disconnect() {}
-	};
-}

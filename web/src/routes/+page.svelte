@@ -2,19 +2,8 @@
 	import { onMount } from 'svelte';
 	import { meld, startMeten } from '$lib/analytics';
 	import { text } from '$lib/text/nl';
-	import { isInstalled } from '$lib/domain/device';
 
-	onMount(() => {
-		/* On iOS "Add to Home Screen" saves the page you were on at that moment, not
-		   what the manifest says. So anyone who made the icon from this page opens the
-		   brochure instead of the app. Then we send them onwards, and do not measure:
-		   this is an app opening, not a visit to the site. */
-		if (isInstalled()) {
-			location.replace('/app');
-			return;
-		}
-		return startMeten();
-	});
+	onMount(startMeten);
 </script>
 
 <svelte:head>
@@ -25,9 +14,6 @@
 <div class="landing">
 	<header class="kop">
 		<span class="merk">Blaadje</span>
-		<a class="knop prim" href="/app" data-sveltekit-reload onclick={() => meld('App geopend')}
-			>{text.landing.openShort}</a
-		>
 	</header>
 
 	<section class="hero">
@@ -36,13 +22,12 @@
 			{text.landing.heroLead}
 		</p>
 		<div class="knoprij">
-			<a class="knop prim groot" href="/app" data-sveltekit-reload onclick={() => meld('App geopend')}
-				>{text.landing.openLong}</a
-			>
 			{#if text.landing.appStoreUrl}
-				<a class="knop groot" href={text.landing.appStoreUrl} onclick={() => meld('App Store')}
+				<a class="knop prim groot" href={text.landing.appStoreUrl} onclick={() => meld('App Store')}
 					>{text.landing.appStore}</a
 				>
+			{:else}
+				<b class="binnenkort">{text.landing.appStoreSoon}</b>
 			{/if}
 			<span class="klein">{text.landing.heroSmall}</span>
 		</div>
@@ -138,17 +123,19 @@
 			<a href="mailto:{text.landing.email}">{text.landing.email}</a>{text.landing.origin2.after}
 		</p>
 		<div class="knoprij">
-			<a class="knop prim groot" href="/app" data-sveltekit-reload onclick={() => meld('App geopend')}
-				>{text.landing.getStarted}</a
-			>
+			{#if text.landing.appStoreUrl}
+				<a class="knop prim groot" href={text.landing.appStoreUrl} onclick={() => meld('App Store')}
+					>{text.landing.appStore}</a
+				>
+			{:else}
+				<b class="binnenkort">{text.landing.appStoreSoon}</b>
+			{/if}
 		</div>
 	</section>
 
 	<footer>
 		<p>
 			{text.landing.footerBefore}
-			<a href="/app" data-sveltekit-reload onclick={() => meld('App geopend')}>{text.landing.footerLink}</a>
-			{text.landing.footerDot}
 			{#if text.landing.appStoreUrl}
 				<a href={text.landing.appStoreUrl}>App Store</a>
 				{text.landing.footerDot}
@@ -164,21 +151,13 @@
 	/*
 	 * De stijl van deze pagina, en van niets anders.
 	 *
-	 * Stond in app.css, waar hij een derde van het blad vulde terwijl geen enkel
-	 * ander scherm hem gebruikt. Hier is hij vanzelf begrensd: Svelte zet er een
-	 * kenmerk op, dus deze regels kunnen nooit meer iets in de app raken.
-	 *
-	 * De kleuren en maten komen nog wel uit app.css, want die zijn van de hele app.
+	 * De kleuren komen uit app.css, want die zijn van de hele site.
 	 */
 	.landing {
 		width: 100%;
 		max-width: 100%;
 		overflow-x: hidden;
 		line-height: 1.55;
-		/* Body is een flex-kolom voor de app, waar niets mag scrollen. Een
-		   landingspagina is juist een gewone pagina: laten groeien en de browser
-		   laten scrollen. */
-		flex: 0 0 auto;
 		padding-bottom: env(safe-area-inset-bottom);
 	}
 	.landing > section,
@@ -201,6 +180,11 @@
 		font-weight: 700;
 		letter-spacing: -0.01em;
 		color: var(--groen);
+	}
+
+	.landing .binnenkort {
+		color: var(--groen);
+		font-size: 18px;
 	}
 
 	.landing .hero {
@@ -318,10 +302,4 @@
 		display: block;
 		margin-top: 4px;
 	}
-
-	/* ---------- beginscherm met kaarten ----------
-	   Wat je vaak doet staat in de tabbalk; alles wat verder weg ligt staat hier,
-	   zodat niets in een ander scherm verstopt zit. */
-
-	/* De grote kaart bovenaan: wat er nu speelt. */
 </style>

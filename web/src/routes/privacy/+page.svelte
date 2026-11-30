@@ -113,7 +113,7 @@
 			<a href="https://autoriteitpersoonsgegevens.nl">Autoriteit Persoonsgegevens</a>.
 		</p>
 
-		<p class="klein">Bijgewerkt op 10 november 2026.</p>
+		<p class="klein">Bijgewerkt op 30 november 2026.</p>
 	</main>
 
 	<footer>
@@ -125,7 +125,6 @@
 	.privacy {
 		width: 100%;
 		line-height: 1.6;
-		flex: 0 0 auto;
 		padding-bottom: env(safe-area-inset-bottom);
 	}
 	.privacy > header,

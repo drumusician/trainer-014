@@ -9,8 +9,3 @@ function lees(date: string): Date | null {
 export function shortDate(date: string): string {
 	return lees(date)?.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }) ?? date;
 }
-
-/** "4 september 2026". */
-export function datumMetJaar(date: string): string {
-	return lees(date)?.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) ?? date;
-}

@@ -14,11 +14,3 @@ export function detectDevice(ua: string, aanraakpunten = 0): Device {
 	if (/android/.test(s)) return 'android';
 	return 'desktop';
 }
-
-/** Is the app running from the home screen rather than in a browser tab? */
-export function isInstalled(): boolean {
-	if (typeof window === 'undefined') return false;
-	const alsApp = window.matchMedia?.('(display-mode: standalone)')?.matches;
-	const opIos = (navigator as { standalone?: boolean }).standalone;
-	return !!(alsApp || opIos);
-}

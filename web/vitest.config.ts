@@ -2,28 +2,18 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
-/* De rekenkern en de winkel draaien hier zonder browser eromheen. jsdom levert
-   een document; localStorage komt uit src/test/setup.ts. */
+/* jsdom levert een document; localStorage komt uit src/test/setup.ts. */
 export default defineConfig({
 	plugins: [svelte({ compilerOptions: { runes: true } })],
 	resolve: {
 		alias: {
-			$lib: fileURLToPath(new URL('./src/lib', import.meta.url)),
-			/* SvelteKit levert deze modules pas als hij zelf draait. Voor tests staan
-			   er stand-ins tegenover, zodat een scherm gerenderd kan worden zonder de
-			   halve router erbij te halen. */
-			'$app/navigation': fileURLToPath(new URL('./src/test/sveltekit/navigation.ts', import.meta.url)),
-			'$app/state': fileURLToPath(new URL('./src/test/sveltekit/state.svelte.ts', import.meta.url)),
-			'$app/environment': fileURLToPath(new URL('./src/test/sveltekit/environment.ts', import.meta.url))
+			$lib: fileURLToPath(new URL('./src/lib', import.meta.url))
 		},
 		/* Zonder dit pakt Svelte zijn serverbouw en gaan componenten stuk op
 		   lifecycle_function_unavailable. Componenttests draaien in jsdom, dus die
 		   willen de browserbouw. */
 		conditions: ['browser']
 	},
-	/* Dezelfde vervanging als in de echte bouw; anders is __VERSIE__ in een test
-	   een onbekende naam. */
-	define: { __VERSIE__: JSON.stringify('test') },
 	test: {
 		environment: 'jsdom',
 		setupFiles: ['src/test/setup.ts'],

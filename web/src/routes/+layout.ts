@@ -1,3 +1,2 @@
-/* Everything runs in the browser: no server, no per-page prerendering. */
-export const ssr = false;
-export const prerender = false;
+/* Een gewone website: alles wordt bij het bouwen uitgetekend. */
+export const prerender = true;

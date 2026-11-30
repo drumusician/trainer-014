@@ -246,4 +246,56 @@ describe('volgen in de browser', () => {
 		await open();
 		expect(screen.getByRole('link', { name: 'Open in de app' }).getAttribute('href')).toBe(`blaadje://volg/${CODE}`);
 	});
+
+	it('ververst als je weer naar de pagina kijkt, en houdt wat er stond zonder bereik', async () => {
+		await open();
+		const eerder = aanroepen.length;
+		document.dispatchEvent(new Event('visibilitychange'));
+		await waitFor(() => expect(aanroepen.length).toBe(eerder + 1));
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response('', { status: 503 }))
+		);
+		document.dispatchEvent(new Event('visibilitychange'));
+		await waitFor(() => expect(screen.getByRole('status').textContent).toContain('bereik'));
+		expect(document.body.textContent).toContain('Ajax');
+		/* en de melding gaat weg zodra het weer lukt */
+		server(pagina());
+		document.dispatchEvent(new Event('visibilitychange'));
+		await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+	});
+
+	it('blijft volgen als stoppen niet lukt', async () => {
+		await open();
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response('', { status: 503 }))
+		);
+		await fireEvent.click(knop('Stop met volgen'));
+		await waitFor(() => expect(screen.getByRole('status').textContent).toContain('bereik'));
+		expect(followCode('')).toBe(CODE);
+	});
+
+	it('zegt het als er nog niets staat, en als je kind er altijd was', async () => {
+		await open(
+			pagina({ kind: 'Sem', spelers: [], wedstrijden: [], trainingen: [{ datum: '2026-11-24', status: 'aanwezig' }] })
+		);
+		expect(document.body.textContent).toContain('Nog geen wedstrijden.');
+		expect(document.body.textContent).toContain('Sem was er elke keer.');
+	});
+
+	it('zegt bij een thuiswedstrijd zonder taken dat er niets verdeeld is, en wie afgemeld is', async () => {
+		const w = { ...pagina().wedstrijden[0], thuis: true, taken: [], kan_niet: true };
+		await open(pagina({ wedstrijden: [w] }));
+		expect(document.body.textContent).toContain('nog niets verdeeld');
+		await fireEvent.click(knop('Sem kan toch'));
+		await waitFor(() => expect(laatste('kind_kan_niet')?.p_kan_niet).toBe(false));
+	});
+
+	it('zegt toch niet rijden als je al reed', async () => {
+		const w = { ...pagina().wedstrijden[0], taken: [{ id: 'r', soort: 'rijden', wie: 'Sem', van_mij: true }] };
+		await open(pagina({ wedstrijden: [w] }));
+		await fireEvent.click(knop('Toch niet'));
+		await waitFor(() => expect(laatste('ik_rijd')?.p_rijd).toBe(false));
+	});
 });
