@@ -128,7 +128,7 @@ begin
   select jsonb_agg(distinct jsonb_build_object('token', v.token, 'omgeving', v.omgeving)) into v_tokens
     from public.volgers v
     join public.deellinks d on d.id = v.deellink_id
-   where d.team_id = w.team_id and d.ingetrokken is null;
+   where d.team_id = w.team_id and d.ingetrokken is null and v.omgeving <> 'web';
   if v_tokens is null then
     return null;
   end if;
@@ -225,7 +225,7 @@ begin
   select jsonb_agg(distinct jsonb_build_object('token', v.token, 'omgeving', v.omgeving)) into v_tokens
     from public.volgers v
     join public.deellinks d on d.id = v.deellink_id
-   where d.team_id = w.team_id and d.ingetrokken is null;
+   where d.team_id = w.team_id and d.ingetrokken is null and v.omgeving <> 'web';
   if v_tokens is null then
     return null;
   end if;

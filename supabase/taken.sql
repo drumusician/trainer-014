@@ -80,6 +80,13 @@ as $$
 $$;
 revoke all on function public.kind_van(text, text) from public, anon, authenticated;
 
+-- Een volger in de browser ('web') heeft geen adres voor meldingen: zijn token
+-- is een willekeurig nummer waaraan zijn gekozen kind hangt. Er gaat niets
+-- heen, anders houdt Apple het voor een kapot adres en gooit `vergeet_token`
+-- de keuze weg.
+alter table public.volgers drop constraint if exists volgers_omgeving_check;
+alter table public.volgers add constraint volgers_omgeving_check check (omgeving in ('echt', 'proef', 'web'));
+
 drop function if exists public.volg(text, text, text);
 create or replace function public.volg(
   p_code text, p_token text, p_omgeving text default 'echt', p_speler uuid default null
@@ -105,7 +112,7 @@ begin
     v_speler := null; -- staat al op de link
   end if;
   insert into public.volgers (deellink_id, token, omgeving, speler_id)
-  values (v_link, p_token, case when p_omgeving = 'proef' then 'proef' else 'echt' end, v_speler)
+  values (v_link, p_token, case when p_omgeving in ('proef', 'web') then p_omgeving else 'echt' end, v_speler)
   on conflict (deellink_id, token) do update
     set omgeving = excluded.omgeving,
         speler_id = coalesce(excluded.speler_id, public.volgers.speler_id);
@@ -408,7 +415,7 @@ begin
              (select jsonb_agg(distinct jsonb_build_object('token', v.token, 'omgeving', v.omgeving))
                 from public.volgers v
                 join public.deellinks d on d.id = v.deellink_id
-               where d.team_id = w.team_id and d.ingetrokken is null
+               where d.team_id = w.team_id and d.ingetrokken is null and v.omgeving <> 'web'
                  and coalesce(d.speler_id, v.speler_id) = tk.speler_id) as tokens
         from public.taken tk
         join public.wedstrijden w on w.id = tk.wedstrijd_id
@@ -433,7 +440,7 @@ begin
            (select jsonb_agg(distinct jsonb_build_object('token', v.token, 'omgeving', v.omgeving))
               from public.volgers v
               join public.deellinks d on d.id = v.deellink_id
-             where d.team_id = w.team_id and d.ingetrokken is null
+             where d.team_id = w.team_id and d.ingetrokken is null and v.omgeving <> 'web'
                and coalesce(d.speler_id, v.speler_id) = tk.speler_id) as tokens,
            (w.delen / 2) * w.minuten_per_deel * 60
              - ((w.klok->>'elapsed')::float8 + (extract(epoch from p_nu) * 1000 - (w.klok->>'since')::float8) / 1000) as nog
@@ -461,7 +468,7 @@ begin
            (select jsonb_agg(distinct jsonb_build_object('token', v.token, 'omgeving', v.omgeving))
               from public.volgers v
               join public.deellinks d on d.id = v.deellink_id
-             where d.team_id = w.team_id and d.ingetrokken is null
+             where d.team_id = w.team_id and d.ingetrokken is null and v.omgeving <> 'web'
                and coalesce(d.speler_id, v.speler_id) is distinct from tk.afgemeld_door) as tokens
       from public.taken tk
       join public.wedstrijden w on w.id = tk.wedstrijd_id

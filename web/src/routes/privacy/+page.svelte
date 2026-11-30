@@ -48,8 +48,9 @@
 				<b>Van het team:</b> de teamnaam, het programma met de wedstrijden, en de taken zoals rijden of limonade.
 			</li>
 			<li>
-				<b>Van ouders die het team volgen:</b> welk kind ze kozen, of ze een taak op zich namen of konden niet, en het adres
-				dat Apple of Google aan hun telefoon geeft voor meldingen. Geen naam en geen e-mailadres.
+				<b>Van ouders die het team volgen:</b> welk kind ze kozen, en of ze een taak op zich namen of konden niet. In de app
+				ook het adres dat Apple of Google aan hun telefoon geeft voor meldingen; in de browser een willekeurig nummer dat
+				die browser bewaart. Geen naam en geen e-mailadres.
 			</li>
 		</ul>
 		<p>Geen geboortedata, geen adressen, geen foto's en geen beoordelingen.</p>
@@ -100,7 +101,7 @@
 		</p>
 		<p>
 			Wil je dat één kind helemaal uit Blaadje verdwijnt, ook uit de wedstrijden die al gespeeld zijn, mail dan; dan
-			halen we het weg. Een ouder die niet meer wil volgen, zet dat uit in de app.
+			halen we het weg. Een ouder die niet meer wil volgen, zet dat uit in de app of onderaan de volgpagina.
 		</p>
 
 		<h2>Je rechten</h2>

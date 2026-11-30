@@ -108,6 +108,28 @@ begin
 end $$;
 commit;
 
+-- ---------- een ouder in de browser ----------
+-- Hij kiest zijn kind zoals in de app, maar krijgt geen meldingen: daar is geen
+-- adres voor. De herinneringen hieronder moeten dus nog precies kloppen.
+begin;
+set local role anon;
+do $$
+declare p jsonb;
+begin
+  if not public.volg('teamlink-jo12-0123456789', 'browser-noah-0123456789abcdef0123456789', 'web', 'd1000000-0000-0000-0000-000000000002') then
+    raise exception 'volgen in de browser lukte niet';
+  end if;
+  p := public.volgpagina('teamlink-jo12-0123456789', 'browser-noah-0123456789abcdef0123456789');
+  if p->'mijn_kind'->>'naam' <> 'Noah' then raise exception 'de browser onthoudt het kind niet: %', p->'mijn_kind'; end if;
+end $$;
+commit;
+do $$
+begin
+  if (select omgeving from public.volgers where token = 'browser-noah-0123456789abcdef0123456789') <> 'web' then
+    raise exception 'een volger in de browser staat niet als web';
+  end if;
+end $$;
+
 -- ---------- de herinneringen ----------
 set role service_role;
 do $$
@@ -427,3 +449,15 @@ end $$;
 commit;
 
 \echo 'Taken: kind kiezen, alleen je eigen taak terug, open taken overnemen, zelf rijden, afmelden, herinneringen één keer'
+
+-- Bij geen enkele melding zat een browser. Alles opnieuw, met een lege lijst van wat al weg is.
+delete from public.meldingen;
+set role service_role;
+do $$
+declare avond timestamptz := (current_date + time '19:30') at time zone 'Europe/Amsterdam';
+begin
+  if (public.herinneringen(avond)::text || public.herinneringen()::text) like '%browser-noah%' then
+    raise exception 'een herinnering gaat naar een browser';
+  end if;
+end $$;
+reset role;

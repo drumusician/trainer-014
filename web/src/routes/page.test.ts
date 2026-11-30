@@ -75,11 +75,6 @@ describe('de landingspagina', () => {
 		expect(document.querySelectorAll('.blokken > div')).toHaveLength(6);
 	});
 
-	it('legt uit hoe je hem op je beginscherm zet', () => {
-		render(Landing);
-		expect(document.querySelectorAll('.stappen li').length).toBeGreaterThan(0);
-	});
-
 	/*
 	 * Wie de app vanaf het beginscherm opent kan op iOS op deze pagina uitkomen,
 	 * omdat 'Zet op beginscherm' de pagina bewaart waar je op stond. Dan moet hij

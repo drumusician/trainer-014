@@ -125,7 +125,7 @@ const trainings = {
 const program = {
 	title: 'Programma',
 	heading: 'Programma',
-	hint: 'De komende wedstrijden, en wie wat regelt. Een open taak kan een ouder zelf pakken in de app.',
+	hint: 'De komende wedstrijden, en wie wat regelt. Een open taak kan een ouder zelf pakken via de link.',
 	none: 'Zet de komende wedstrijden erin, met wie wat regelt.',
 	addHeading: 'Wedstrijd erbij',
 	dateLabel: 'Datum',
@@ -154,7 +154,7 @@ const program = {
 	addDriver: 'Rijder erbij',
 	makeLineup: 'Opstelling maken',
 	continueLineup: 'Verder met de opstelling',
-	driversThemselves: 'Wie rijdt, zeggen ouders zelf in de app.',
+	driversThemselves: 'Wie rijdt, zeggen ouders zelf.',
 	absentHeading: 'Afgemeld',
 	absentHint: 'Op de dag zelf staan ze bij Wie is er? al op afwezig.',
 	remove: 'Haal uit het programma',
@@ -683,42 +683,6 @@ const data = {
 } as const;
 
 /**
- * De uitleg om de app op je beginscherm te zetten.
- *
- * Een paar zinnen staan hier in stukken. Dat is geen slordigheid: in "Scrol naar
- * Zet op beginscherm" is dat middenstuk vet, want dat is precies het knopje dat
- * je moet zoeken. Vet kan niet in een tekst zonder opmaak, dus staat het als
- * eigen sleutel. De groepering laat zien dat het één zin is.
- */
-const install = {
-	heading: 'Op je beginscherm zetten',
-	already: 'Blaadje staat al op je beginscherm. Dat is precies goed.',
-	intro:
-		'Blaadje is een website, geen download uit de App Store. Zet hem op je beginscherm en hij werkt als een gewone app: geen browserbalk meer, en het scherm blijft aan zolang de klok loopt.',
-	movePrompt:
-		'De app op je beginscherm begint leeg; wat hier staat gaat niet vanzelf mee. Maak eerst een code bij Gegevens, en voer die daar in. Of log op allebei in.',
-	deviceIos: 'iPhone of iPad',
-	deviceAndroid: 'Android',
-
-	iosStep1: { before: 'Open', bold: 'blaadje.app', after: 'in Safari of Chrome.' },
-	iosStep2:
-		'Tik op de deelknop: het vierkantje met het pijltje omhoog. In Safari staat die onderin, in Chrome in de adresbalk.',
-	iosStep3: { before: 'Scrol naar', bold: 'Zet op beginscherm', middle: 'en tik op', bold2: 'Voeg toe', after: '.' },
-
-	androidOffer: 'Je browser kan het meteen doen:',
-	androidButton: 'Op mijn beginscherm zetten',
-	androidStep1: { before: 'Open', bold: 'blaadje.app', after: 'in Chrome.' },
-	androidStep2: 'Tik rechtsboven op de drie puntjes.',
-	androidStep3: {
-		before: 'Kies',
-		bold: 'App installeren',
-		middle: 'of',
-		bold2: 'Toevoegen aan startscherm',
-		after: '.'
-	}
-} as const;
-
-/**
  * De landingspagina.
  *
  * Dit is verkooptekst en geen interface, maar hij staat hier om dezelfde reden:
@@ -799,7 +763,7 @@ const landing = {
 		{
 			bold: 'Vanaf januari: € 9,99 per team per seizoen.',
 			after:
-				'De opstelling, de wissels en de speeltijd zijn gratis. Voor € 9,99 volgen alle ouders mee met de iPhone-app: ze zien het programma, kiezen taken en krijgen meldingen tijdens de wedstrijd. Eenmalig, je betaalt gewoon in de app. Een seizoen loopt tot en met 31 juli en verlengt niet automatisch, dus je beslist elk jaar opnieuw.'
+				'De opstelling, de wissels en de speeltijd zijn gratis. Voor € 9,99 volgen alle ouders mee, op elke telefoon: ze zien het programma en de stand en kiezen taken. Met de iPhone-app krijgen ze ook meldingen tijdens de wedstrijd. Eenmalig, je betaalt gewoon in de app. Een seizoen loopt tot en met 31 juli en verlengt niet automatisch, dus je beslist elk jaar opnieuw.'
 		}
 	],
 	priceClub: {
@@ -831,6 +795,49 @@ const landing = {
 	footerDot: '·'
 } as const;
 
+/** De pagina voor ouders: /volg, met de link van de trainer. */
+const follow = {
+	title: 'Volgen in Blaadje',
+	loading: 'Even ophalen…',
+	incomplete: 'Deze link is niet compleet. Vraag de trainer om hem opnieuw te sturen.',
+	gone: 'Deze link werkt niet meer. Vraag de trainer om een nieuwe.',
+	offline: 'Dat lukte niet. Heb je bereik?',
+	retry: 'Probeer opnieuw',
+	off: 'Zodra de trainer het team aanzet, zie je hier de wedstrijden en wie wat regelt.',
+	appPrompt: 'Heb je de Blaadje-app? Dan krijg je een melding bij de aftrap, elk doelpunt, de rust en het einde.',
+	openApp: 'Open in de app',
+	whoIsYours: 'Wie is je kind?',
+	whoHint: 'Dan zie je wat jullie regelen, en kun je taken overnemen.',
+	otherChild: 'Ander kind',
+	live: 'Nu bezig',
+	upcoming: 'Komt eraan',
+	played: 'Gespeeld',
+	none: 'Nog geen wedstrijden.',
+	home: 'Thuis',
+	away: 'Uit',
+	you: 'Jullie',
+	yours: (taken: string) => `Jullie: ${taken}`,
+	open: 'open',
+	openCount: (aantal: number) => (aantal === 1 ? '1 taak open' : `${aantal} taken open`),
+	nobody: 'Nog niemand',
+	nothingYet: 'De trainer heeft nog niets verdeeld.',
+	cannot: 'Kan niet',
+	iWill: 'Ik doe het',
+	iDrive: 'Ik rijd',
+	notAfterAll: 'Toch niet',
+	absent: (naam: string) => `${naam} kan niet`,
+	backIn: (naam: string) => `${naam} kan toch`,
+	beaten: 'Iemand anders was je net voor.',
+	tooLate: 'De trainer zet de wedstrijd al klaar. Laat het even weten.',
+	failed: 'Dat lukte niet meer.',
+	trainings: (geweest: number, totaal: number) => `Trainingen: ${geweest} van de ${totaal} geweest`,
+	allThere: (naam: string) => `${naam} was er elke keer.`,
+	excused: 'afgemeld',
+	noShow: 'niet gekomen',
+	stop: 'Stop met volgen',
+	stopped: 'Je volgt dit team niet meer. Tik op de link van de trainer om weer te volgen.'
+} as const;
+
 export const text = {
 	common,
 	attendance,
@@ -849,6 +856,6 @@ export const text = {
 	plan,
 	setup,
 	data,
-	install,
+	follow,
 	landing
 } as const;

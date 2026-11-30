@@ -243,3 +243,27 @@ begin
 end $$;
 reset role;
 \echo 'Volgen: één link voor het hele team, zonder iets over een los kind'
+
+-- Wie in de browser volgt, zit bij geen enkele melding: daar is geen adres voor.
+set role anon;
+select public.volg('code-van-het-team-0123456789', 'browser-van-tante-0123456789abcdef0123456789', 'web');
+reset role;
+insert into public.gebeurtenissen (id, team_id, wedstrijd_id, soort, t)
+values ('f5000000-0000-0000-0000-000000000041', 'cccccccc-0000-0000-0000-00000000000c', 'f0000000-0000-0000-0000-000000000001', 'tegendoelpunt', 1900);
+set role service_role;
+do $$
+declare m jsonb := public.melding_voor('f5000000-0000-0000-0000-000000000041');
+begin
+  if m is null or m::text like '%browser-van-tante%' then raise exception 'een melding gaat naar een browser, of er komt er geen: %', m; end if;
+end $$;
+reset role;
+insert into public.gebeurtenissen (id, team_id, wedstrijd_id, soort, t)
+values ('f5000000-0000-0000-0000-000000000042', 'cccccccc-0000-0000-0000-00000000000c', 'f0000000-0000-0000-0000-000000000001', 'tegendoelpunt', 2000);
+set role service_role;
+do $$
+declare m jsonb := public.inhaalmelding('f0000000-0000-0000-0000-000000000001');
+begin
+  if m is null or m::text like '%browser-van-tante%' then raise exception 'de samenvatting gaat naar een browser, of er komt er geen: %', m; end if;
+end $$;
+reset role;
+\echo 'Volgen: een volger in de browser krijgt geen meldingen'

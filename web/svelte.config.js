@@ -13,8 +13,8 @@ export default {
 		   index.html, want index.html is nu de echte landingspagina: die wordt
 		   vooraf gerenderd zodat een zoekmachine er iets ziet staan. */
 		adapter: adapter({ fallback: '200.html' }),
-		/* Alleen de landingspagina wordt uitgetekend. Niet verder kruipen: de
+		/* Alleen de openbare pagina's worden uitgetekend. Niet verder kruipen: de
 		   app-routes moeten juist leeg blijven, die tekent de browser zelf. */
-		prerender: { entries: ['/', '/privacy'], crawl: false, handleUnseenRoutes: 'ignore' }
+		prerender: { entries: ['/', '/privacy', '/volg/'], crawl: false, handleUnseenRoutes: 'ignore' }
 	}
 };

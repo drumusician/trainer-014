@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import OpBeginscherm from '$lib/components/OpBeginscherm.svelte';
 	import { meld, startMeten } from '$lib/analytics';
 	import { text } from '$lib/text/nl';
 	import { isInstalled } from '$lib/domain/device';
@@ -100,10 +99,6 @@
 	</section>
 
 	<section class="rustig">
-		<OpBeginscherm />
-	</section>
-
-	<section class="rustig">
 		<h2>{text.landing.privacyHeading}</h2>
 		<p>
 			{text.landing.privacy1}
@@ -167,15 +162,6 @@
 
 <style>
 	/*
-	 * :global() staat er waar een regel de grens van een component oversteekt.
-	 *
-	 * Het blok 'Op je beginscherm zetten' wordt door OpBeginscherm getekend, en
-	 * gescopete stijl reikt niet in een kindcomponent. Zonder deze markering viel
-	 * die kop stilletjes terug op de standaardstijl — precies elf pixels korter,
-	 * en op het scherm nauwelijks te zien. Waar :global() staat, staat dus een
-	 * componentgrens.
-	 */
-	/*
 	 * De stijl van deze pagina, en van niets anders.
 	 *
 	 * Stond in app.css, waar hij een derde van het blad vulde terwijl geen enkel
@@ -234,19 +220,19 @@
 		margin: 0 0 24px;
 		max-width: 34em;
 	}
-	.landing :global(.knoprij) {
+	.landing .knoprij {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 12px 16px;
 		padding: 0;
 	}
-	.landing :global(.knop.groot) {
+	.landing .knop.groot {
 		font-size: 17px;
 		padding: 13px 22px;
 		border-radius: 11px;
 	}
-	.landing :global(.klein) {
+	.landing .klein {
 		font-size: 14px;
 		color: var(--grijs);
 	}
@@ -298,14 +284,14 @@
 		padding-top: 32px;
 		padding-bottom: 8px;
 	}
-	.landing .rustig :global(h2) {
+	.landing .rustig h2 {
 		font-size: 20px;
 		text-transform: none;
 		letter-spacing: -0.01em;
 		color: var(--groen);
 		margin: 0 0 10px;
 	}
-	.landing .rustig :global(p) {
+	.landing .rustig p {
 		color: var(--grijs);
 		margin: 0 0 14px;
 		max-width: 36em;
@@ -324,11 +310,11 @@
 	}
 	/* Alleen links in lopende tekst; een knop houdt zijn eigen kleur. */
 	.landing footer p a,
-	.landing .rustig :global(p a) {
+	.landing .rustig p a {
 		color: var(--groen);
 	}
 
-	.landing :global(.klein) {
+	.landing .klein {
 		display: block;
 		margin-top: 4px;
 	}

@@ -69,7 +69,7 @@ struct Meer: View {
         } footer: {
             Text(abonnement.status?.gekocht() == true && abonnement.status?.kopen() == true
                 ? "Het seizoen loopt tot en met 31 juli. Koop je nu, dan staat het team ook volgend seizoen aan."
-                : "Eén aankoop voor het hele team, tot en met 31 juli. Ouders met een iPhone volgen dan gratis mee.")
+                : "Eén aankoop voor het hele team, tot en met 31 juli. Alle ouders volgen dan gratis mee.")
         }
         .task(id: account.huidigTeam) { await abonnement.ververs() }
     }

@@ -191,7 +191,7 @@ struct OudersErbij: View {
         } header: {
             Text("Ouders erbij")
         } footer: {
-            Text("Ouders met een iPhone volgen de wedstrijd live, zien het programma en wie wat regelt, en krijgen een herinnering voor hun taak.")
+            Text("Ouders volgen de wedstrijd, zien het programma en wie wat regelt. Met de app op hun iPhone krijgen ze ook een herinnering voor hun taak.")
         }
         .sheet(isPresented: $inloggen) { Inloggen() }
         .task(id: account.huidigTeam) { await abonnement.ververs() }
