@@ -69,6 +69,8 @@ final class AppModel {
 
     /// Na elke wijziging van de trainer zelf; hier haakt het synchroniseren in.
     @ObservationIgnored var naBewaren: (() -> Void)?
+    /// Na het bewaren van een wedstrijd, met zijn kenmerk en hoeveel seconden er gespeeld is.
+    @ObservationIgnored var naArchief: ((String, Double) -> Void)?
 
     /// Een toestand die van de server komt. Die gaat niet opnieuw naar de server.
     func neemOver(_ nieuw: AppState) {
@@ -306,9 +308,11 @@ final class AppModel {
     /// Naar het archief. Daarna is er geen lopende wedstrijd meer.
     @discardableResult
     func bewaarInArchief() -> Bool {
-        guard MatchActions.archiveMatch(&toestand, nu: nu) != nil else { return false }
+        let kenmerk = toestand.match?.id
+        guard let bewaard = MatchActions.archiveMatch(&toestand, nu: nu) else { return false }
         toestand.match = nil
         bewaar()
+        naArchief?(bewaard.id ?? kenmerk ?? UUID().uuidString, bewaard.duration)
         return true
     }
 

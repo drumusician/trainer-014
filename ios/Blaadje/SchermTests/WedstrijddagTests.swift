@@ -323,13 +323,38 @@ final class WedstrijddagTests: XCTestCase {
         beeld("o3-uit")
     }
 
+    func testHetEersteSchermVoorTrainerEnOuder() {
+        app.launchArguments = ["-proef-welkom"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Ik ben trainer"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.tabBars.firstMatch.exists, "zonder inloggen geen trainersschermen")
+        beeld("w1-welkom")
+        app.buttons["Ik ben trainer"].tap()
+        XCTAssertTrue(app.textFields["Je e-mailadres"].waitForExistence(timeout: 5))
+        app.buttons["Sluit"].tap()
+        app.buttons["Ik volg een team"].tap()
+        XCTAssertTrue(app.textFields["Plak hier de link"].waitForExistence(timeout: 5))
+        beeld("w2-volgen")
+    }
+
+    func testNaDeProefVraagtEenNieuweWedstrijdHetSeizoen() {
+        app.launchArguments = ["-proef-team", "-proef-abonnement"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Je 4 proefwedstrijden zitten erop."].waitForExistence(timeout: 5))
+        beeld("k1-begin")
+        app.buttons["Nieuwe wedstrijd"].tap()
+        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Koop dit seizoen")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["Tegenstander"].exists)
+        beeld("k2-koopblad")
+    }
+
     func testHetTeamabonnementStaatBijMeer() {
         app.launchArguments = ["-proef-team", "-proef-abonnement"]
         app.launch()
         app.tabBars.buttons["Meer"].tap()
-        let tekst = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Het team staat uit")).firstMatch
-        XCTAssertTrue(tekst.waitForExistence(timeout: 5), "zonder seizoen staat het team uit")
-        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Zet het team aan voor dit seizoen")).firstMatch.exists)
+        let tekst = app.staticTexts["Je 4 proefwedstrijden zitten erop."]
+        XCTAssertTrue(tekst.waitForExistence(timeout: 5), "de proef is op")
+        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Koop dit seizoen")).firstMatch.exists)
         beeld("ab1-meer")
 
         // Bij Team: de drie stappen om ouders erbij te halen; inloggen is hier al gedaan.

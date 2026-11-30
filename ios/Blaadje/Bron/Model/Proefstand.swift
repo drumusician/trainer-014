@@ -5,12 +5,14 @@ import Foundation
 /// zodat een test nooit iemands echte seizoen raakt en altijd hetzelfde ziet.
 enum Proefstand {
     static var isProef: Bool { ProcessInfo.processInfo.arguments.contains { $0.hasPrefix("-proef-") } }
+    /// De tests beginnen binnen; alleen met `-proef-welkom` zie je het eerste scherm.
+    static var zonderInloggen: Bool { isProef && !ProcessInfo.processInfo.arguments.contains("-proef-welkom") }
 
     @MainActor
     static func model() -> AppModel {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-proef-klok") { Vergrendelklok.aan = true }
-        if args.contains("-proef-leeg") { return AppModel(bestand: nil, toestand: emptyState()) }
+        if args.contains("-proef-leeg") || args.contains("-proef-welkom") { return AppModel(bestand: nil, toestand: emptyState()) }
         if args.contains("-proef-team") { return AppModel(bestand: nil, toestand: team()) }
         if args.contains("-proef-seizoen") { return AppModel(bestand: nil, toestand: seizoen()) }
         Vergrendelklok.aan = true
@@ -53,10 +55,10 @@ enum Proefstand {
         return v
     }
 
-    /// Met `-proef-abonnement`: een team dat nog geen seizoen heeft.
+    /// Met `-proef-abonnement`: een team waarvan de proef op is.
     static var abonnement: TeamAbonnement.Status? {
         guard ProcessInfo.processInfo.arguments.contains("-proef-abonnement") else { return nil }
-        return TeamAbonnement.Status(aan: false, abonnementTot: nil)
+        return TeamAbonnement.Status(aan: false, abonnementTot: nil, gespeeld: TeamAbonnement.proefWedstrijden)
     }
 
     static func team() -> AppState {

@@ -3,9 +3,10 @@
 -- Draait ná schema.sql, en vóór volgen.sql en taken.sql (die vragen hier of een
 -- team aanstaat). Te herhalen.
 --
--- De trainer of teamleider koopt in de app het seizoen via Apple. Dat zet het
--- team aan tot 31 juli: ouders zien het programma en de taken, en krijgen de
--- meldingen. De wedstrijddag van de trainer is altijd gratis.
+-- Een team probeert vier wedstrijden. Daarna koopt de trainer of teamleider in
+-- de app het seizoen via Apple. Zolang het team aanstaat (proef of seizoen) zien
+-- ouders het programma en de taken, en krijgen ze de meldingen; en na de proef
+-- begint de trainer alleen met een seizoen een nieuwe wedstrijd.
 --
 -- Wie betaalt weten we niet en willen we niet weten: Apple stuurt alleen een
 -- nummer (originalTransactionId), het team dat de app bij de aankoop meegaf, en
@@ -31,26 +32,57 @@ drop policy if exists "leden lezen" on public.team_abonnementen;
 create policy "leden lezen" on public.team_abonnementen for select using (public.is_lid(team_id));
 grant select on public.team_abonnementen to authenticated;
 
--- Tot januari 2027 is alles gratis: dan staat elk team aan. Daarna staat een
--- team aan zodra iemand het seizoen koopt.
-create or replace function public.gratis_tot() returns timestamptz
-language sql stable
-as $$ select timestamptz '2027-01-01 00:00 Europe/Amsterdam' $$;
+-- ---------- de proef ----------
+-- Een wedstrijd telt als hij bewaard is en er minstens tien minuten gespeeld is.
+-- Dat staat los van de wedstrijd zelf: wie hem weghaalt, krijgt er geen
+-- proefwedstrijd bij. Wedstrijden die er al stonden toen dit erbij kwam, tellen
+-- niet mee.
+create table if not exists public.proefwedstrijden (
+  team_id       uuid not null references public.teams (id) on delete cascade,
+  wedstrijd_id  uuid not null,
+  gemaakt       timestamptz not null default now(),
+  primary key (team_id, wedstrijd_id)
+);
+
+-- Alleen de database zelf schrijft en leest hier.
+alter table public.proefwedstrijden enable row level security;
+revoke all on public.proefwedstrijden from anon, authenticated;
+
+create or replace function public.tel_proefwedstrijd() returns trigger
+language plpgsql security definer
+set search_path = public
+as $$
+begin
+  if new.status = 'afgelopen' and new.duur >= 600
+     and (tg_op = 'INSERT' or old.status <> 'afgelopen' or old.duur < 600) then
+    insert into public.proefwedstrijden (team_id, wedstrijd_id) values (new.team_id, new.id)
+    on conflict do nothing;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists proefwedstrijd on public.wedstrijden;
+create trigger proefwedstrijd after insert or update of status, duur on public.wedstrijden
+  for each row execute function public.tel_proefwedstrijd();
 
 -- De ene vraag waar alles langs gaat: de pagina voor ouders, de meldingen, de herinneringen.
 create or replace function public.team_aan(p_team uuid, p_nu timestamptz default now()) returns boolean
 language sql security definer stable
 set search_path = public
 as $$
-  select p_nu < public.gratis_tot()
-      or exists (select 1 from public.team_abonnementen a
-                  where a.team_id = p_team and not a.ingetrokken and a.verloopt > p_nu);
+  select exists (select 1 from public.team_abonnementen a
+                  where a.team_id = p_team and not a.ingetrokken and a.verloopt > p_nu)
+      or (select count(*) from public.proefwedstrijden p where p.team_id = p_team) < 4;
 $$;
+
+-- Tot december 2026 was er een gratis periode tot januari.
+drop function if exists public.gratis_tot();
 
 revoke all on function public.team_aan(uuid, timestamptz) from public, anon, authenticated;
 grant execute on function public.team_aan(uuid, timestamptz) to service_role;
 
--- Voor de trainer: staat het team aan, en waardoor.
+-- Voor de trainer: staat het team aan, tot wanneer, en hoeveel er geprobeerd is.
 create or replace function public.team_status(p_team uuid) returns jsonb
 language plpgsql security definer stable
 set search_path = public
@@ -65,7 +97,8 @@ begin
    where a.team_id = p_team and not a.ingetrokken;
   return jsonb_build_object(
     'aan', public.team_aan(p_team),
-    'abonnement_tot', v_tot
+    'abonnement_tot', v_tot,
+    'proef_gespeeld', (select count(*) from public.proefwedstrijden p where p.team_id = p_team)
   );
 end;
 $$;

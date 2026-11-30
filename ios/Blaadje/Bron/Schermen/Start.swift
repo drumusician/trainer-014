@@ -4,6 +4,9 @@ import SwiftUI
 /// Het beginscherm: de wedstrijd van vandaag, of een nieuwe beginnen.
 struct Start: View {
     @Environment(AppModel.self) private var app
+    @Environment(Account.self) private var account
+    @Environment(TeamAbonnement.self) private var abonnement
+    @State private var koop = false
     @State private var nieuw = false
     @State private var stroom: WedstrijdStroom.Stap?
     @State private var opzetten = false
@@ -36,16 +39,18 @@ struct Start: View {
                     } else if let p = vanVandaag {
                         // De wedstrijd van vandaag staat in het programma: die is het.
                         Button {
+                            guard abonnement.magBeginnen() else { koop = true; return }
                             if let id = p.id, app.openWedstrijd(id) { stroom = p.lineup.opHetVeld.isEmpty ? .aanwezig : .opstelling }
                         } label: {
                             Label((p.home ? "Thuis" : "Uit") + " tegen \(p.opponent)", systemImage: "sportscourt")
                         }
                         .buttonStyle(HoofdKnop())
-                        Button("Een andere wedstrijd") { nieuw = true }.font(.subheadline)
+                        Button("Een andere wedstrijd", action: beginNieuw).font(.subheadline)
                     } else {
-                        Button { nieuw = true } label: { Label("Nieuwe wedstrijd", systemImage: "plus") }
+                        Button(action: beginNieuw) { Label("Nieuwe wedstrijd", systemImage: "plus") }
                             .buttonStyle(HoofdKnop())
                     }
+                    if !app.spelers.isEmpty { proef }
                     if !app.spelers.isEmpty { ProgrammaBlok() }
                     if !app.toestand.archive.isEmpty { seizoen }
                     if !app.spelers.isEmpty, !volgen.kinderen.isEmpty {
@@ -71,11 +76,37 @@ struct Start: View {
             NieuweWedstrijd { naNieuw = true }
         }
         .sheet(isPresented: $opzetten) { Opzetten() }
+        .sheet(isPresented: $koop) { Koopblad() }
         .sheet(isPresented: $linkPlakken) { LinkPlakken() }
         .sheet(isPresented: $volgTonen) { VolgScherm() }
         // Dicht en nog niet afgetrapt: een wedstrijd uit het programma gaat daar terug.
         .fullScreenCover(item: $stroom, onDismiss: { app.terugAlsNietBegonnen() }) { begin in
             WedstrijdStroom(begin: begin)
+        }
+    }
+
+    private func beginNieuw() {
+        if abonnement.magBeginnen() { nieuw = true } else { koop = true }
+    }
+
+    /// Zolang er niet gekocht is: hoeveel er nog te proberen valt, zodat niemand
+    /// pas langs de lijn merkt dat het op is.
+    @ViewBuilder
+    private var proef: some View {
+        if account.huidigTeam != nil || TeamAbonnement.proef, !abonnement.gekocht(), app.match == nil {
+            if abonnement.over > 0 {
+                Text(abonnement.stand()).font(.footnote).foregroundStyle(.secondary)
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(abonnement.stand()).font(.title3.bold())
+                    Text("Met het teamseizoen ga je verder, en volgen alle ouders gratis mee.")
+                        .foregroundStyle(.secondary)
+                    Button("Bekijk het teamseizoen") { koop = true }.buttonStyle(TweedeKnop())
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+            }
         }
     }
 

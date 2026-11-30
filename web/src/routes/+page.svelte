@@ -94,10 +94,6 @@
 		<p>
 			{text.landing.privacy2}
 		</p>
-		<p>
-			<b>{text.landing.privacy3.bold}</b>
-			{text.landing.privacy3.after}
-		</p>
 		<p><a href="/privacy">{text.landing.privacyLink}</a></p>
 	</section>
 

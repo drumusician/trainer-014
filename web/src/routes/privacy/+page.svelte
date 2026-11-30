@@ -33,11 +33,11 @@
 			<a href="mailto:{email}">{email}</a>. Je krijgt antwoord van een mens, binnen een maand en meestal veel sneller.
 		</p>
 
-		<h2>Zonder account</h2>
-		<p>Alles wat je invult staat op je eigen telefoon. Er gaat niets naar ons. Verwijder je de app, dan is het weg.</p>
-
-		<h2>Met een account</h2>
-		<p>Dan bewaren we, zodat je team op meer telefoons staat en andere trainers kunnen meedoen:</p>
+		<h2>Wat we bewaren</h2>
+		<p>
+			Als trainer log je in met je e-mailadres, zodat je team op meer telefoons staat en andere trainers kunnen meedoen.
+			Ouders die een team volgen hebben geen account nodig. We bewaren:
+		</p>
 		<ul>
 			<li><b>Van jou als trainer:</b> je e-mailadres, en bij welke teams je hoort.</li>
 			<li>
@@ -113,7 +113,7 @@
 			<a href="https://autoriteitpersoonsgegevens.nl">Autoriteit Persoonsgegevens</a>.
 		</p>
 
-		<p class="klein">Bijgewerkt op 30 november 2026.</p>
+		<p class="klein">Bijgewerkt op 1 december 2026.</p>
 	</main>
 
 	<footer>

@@ -135,6 +135,8 @@ struct ProgrammaErbij: View {
 /// Eén wedstrijd uit het programma: bijwerken, wie wat regelt, en op de dag zelf beginnen.
 struct ProgrammaWedstrijd: View {
     @Environment(AppModel.self) private var app
+    @Environment(TeamAbonnement.self) private var abonnement
+    @State private var koop = false
     @Environment(\.ouderZien) private var ouderZien
     @Environment(\.dismiss) private var dismiss
     let id: String
@@ -233,6 +235,7 @@ struct ProgrammaWedstrijd: View {
                         Button {
                             // Stond de opstelling al klaar, dan meteen daarheen; anders eerst wie er is.
                             let klaar = !p.lineup.opHetVeld.isEmpty
+                            guard abonnement.magBeginnen() else { koop = true; return }
                             if app.openWedstrijd(id) {
                                 dismiss()
                                 begin(klaar ? .opstelling : .aanwezig)
@@ -252,6 +255,7 @@ struct ProgrammaWedstrijd: View {
             }
             .navigationTitle(shortDate(p.date) + " · " + p.opponent)
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $koop) { Koopblad() }
         } else {
             ContentUnavailableView("Deze wedstrijd staat niet meer in het programma", systemImage: "calendar")
         }

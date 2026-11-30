@@ -1,21 +1,56 @@
--- Bewijst het teamseizoen (../abonnement.sql): een team staat alleen aan met
--- een seizoen dat niet verlopen of ingetrokken is, en anders zien ouders niets
--- en gaan er geen meldingen uit.
+-- Bewijst de proef en het teamseizoen (../abonnement.sql): vier wedstrijden
+-- proberen, daarna alleen aan met een seizoen dat niet verlopen of ingetrokken
+-- is; anders zien ouders niets en gaan er geen meldingen uit.
 
 \set ON_ERROR_STOP on
 
 -- Het team uit test/taken.sql: JO12-2, met een teamlink. Daar staat al een seizoen bij.
 delete from public.team_abonnementen where team_id = 'dddddddd-0000-0000-0000-00000000000d';
 
+-- ---------- de proef: vier wedstrijden ----------
+-- Als trainer, zoals de app het wegschrijft.
+create or replace function pg_temp.speel(nr int, p_duur int, p_status text default 'afgelopen') returns void language sql as $f$
+  insert into public.wedstrijden (id, team_id, datum, tegenstander, thuis, status, delen, duur)
+  values (('d9000000-0000-0000-0000-' || lpad(nr::text, 12, '0'))::uuid, 'dddddddd-0000-0000-0000-00000000000d',
+          current_date - 10, 'Proef ' || nr, true, p_status, 2, p_duur)
+  on conflict (id) do update set status = excluded.status, duur = excluded.duur;
+$f$;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"77777777-7777-7777-7777-777777777777"}';
+select pg_temp.speel(1, 4200);
+select pg_temp.speel(2, 4200);
+select pg_temp.speel(3, 4200);
+select pg_temp.speel(4, 30);                 -- even aangetikt: telt niet
+select pg_temp.speel(5, 4200, 'bezig');      -- loopt nog: telt niet
+select pg_temp.speel(1, 4200);               -- nog eens weggeschreven: telt niet dubbel
+do $$
+declare s jsonb := public.team_status('dddddddd-0000-0000-0000-00000000000d');
+begin
+  if (s->>'proef_gespeeld')::int <> 3 or not (s->>'aan')::boolean then raise exception 'na drie wedstrijden klopt de proef niet: %', s; end if;
+  begin
+    delete from public.proefwedstrijden;
+    raise exception 'een trainer kan zijn proefwedstrijden wissen';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- de vierde: die liep nog, en wordt nu bewaard
+select pg_temp.speel(5, 4200);
+-- een wedstrijd weghalen geeft er niet een terug
+delete from public.wedstrijden where id = 'd9000000-0000-0000-0000-000000000002';
+do $$
+declare s jsonb := public.team_status('dddddddd-0000-0000-0000-00000000000d');
+begin
+  if (s->>'proef_gespeeld')::int <> 4 or (s->>'aan')::boolean then raise exception 'na vier wedstrijden staat het team nog aan: %', s; end if;
+end $$;
+commit;
+
 set role service_role;
 do $$
 declare
   team uuid := 'dddddddd-0000-0000-0000-00000000000d';
 begin
-  -- tot januari 2027 is alles gratis
-  if not public.team_aan(team, timestamptz '2026-12-31 23:59 Europe/Amsterdam') then raise exception 'in de gratis periode staat een team uit'; end if;
-  if public.team_aan(team, timestamptz '2027-01-01 00:00 Europe/Amsterdam') then raise exception 'na de gratis periode staat een team zonder seizoen aan'; end if;
-
   perform public.abonnement_bij('1000000123', team, 'app.blaadje.ios.seizoen', timestamptz '2027-08-01 00:00+02', 'Sandbox', false);
   if not public.team_aan(team, timestamptz '2027-03-01') then raise exception 'met een seizoen staat het team uit'; end if;
   if public.team_aan(team, timestamptz '2027-08-02') then raise exception 'na het seizoen staat het team nog aan'; end if;
@@ -30,12 +65,6 @@ begin
   perform public.abonnement_bij('1000000123', team, 'app.blaadje.ios.seizoen', timestamptz '2027-08-01 00:00+02', 'Sandbox', false);
 end $$;
 reset role;
-
--- Wat hierna komt gaat over de tijd na de gratis periode, en sommige vragen
--- gebruiken de klok van nu. Dus zet de gratis periode voor de rest van de proef
--- in het verleden.
-create or replace function public.gratis_tot() returns timestamptz
-language sql stable as $$ select timestamptz '2000-01-01' $$;
 
 -- Niemand anders dan de serverfunctie schrijft een seizoen, en een ouder ziet het niet.
 begin;
@@ -62,7 +91,7 @@ set local request.jwt.claims = '{"sub":"77777777-7777-7777-7777-777777777777"}';
 do $$
 declare s jsonb := public.team_status('dddddddd-0000-0000-0000-00000000000d');
 begin
-  if s is null or s->>'abonnement_tot' is null or s ? 'gratis_tot' then
+  if s is null or s->>'abonnement_tot' is null or (s->>'proef_gespeeld')::int <> 4 then
     raise exception 'de trainer ziet de stand van zijn team niet goed: %', s;
   end if;
 end $$;
@@ -111,4 +140,4 @@ begin
 end $$;
 reset role;
 
-\echo 'Seizoen: een team staat alleen aan met een geldig, niet terugbetaald seizoen'
+\echo 'Seizoen: vier wedstrijden proberen, daarna alleen aan met een geldig, niet terugbetaald seizoen'

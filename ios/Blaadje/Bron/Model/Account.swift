@@ -18,8 +18,9 @@ enum Adressen {
 
 /// Inloggen, en daarna alles gelijk houden met je account.
 ///
-/// Zonder account werkt de app precies zoals altijd: alles staat op het toestel.
-/// Met account staat het ook op de server, en op elk ander toestel waar je inlogt.
+/// Een trainer logt in voordat hij begint: dan staat zijn team op de server, en
+/// op elk ander toestel waar hij inlogt. Eenmaal binnen blijft hij binnen tot hij
+/// zelf uitlogt, ook zonder bereik. Wie alleen volgt, logt niet in.
 @MainActor
 @Observable
 final class Account {
@@ -53,6 +54,12 @@ final class Account {
 
     static var beschikbaar: Bool { !Adressen.powersync.isEmpty }
 
+    /// Is er op deze telefoon ingelogd en niet uitgelogd? Blijft waar als de server
+    /// onbereikbaar is of het bewijs afwijst: langs de lijn sluit de app niemand buiten.
+    private(set) var binnen = UserDefaults.standard.bool(forKey: "toegang.binnen") {
+        didSet { UserDefaults.standard.set(binnen, forKey: "toegang.binnen") }
+    }
+
     @ObservationIgnored private let model: AppModel
     @ObservationIgnored private let inlog: Inlog
     @ObservationIgnored private let map: URL
@@ -85,6 +92,7 @@ final class Account {
 
     func start() async {
         guard Self.beschikbaar, let sessie = await inlog.sessie else { return }
+        binnen = true
         fase = .verbinden
         await koppel(email: sessie.email, eersteKeer: false)
     }
@@ -177,6 +185,8 @@ final class Account {
                 fase = .kiezen(teams)
             }
         } catch {
+            // De code klopte; dat de dienst nu hapert houdt niemand buiten.
+            binnen = true
             fase = .hapert(email: email)
             // De woorden van de dienst erbij: zonder die weet niemand wat er mis is.
             melding = "Je team ophalen lukte niet. Probeer het zo nog eens.\n\n\(String(describing: error).prefix(300))"
@@ -274,6 +284,7 @@ final class Account {
         eigenaar = email.lowercased()
         model.naBewaren = { [weak motor] in motor?.lokaalGewijzigd() }
         motor.start()
+        binnen = true
         fase = .aan(email: email)
         melding = nil
         teller?.cancel()
@@ -478,6 +489,7 @@ final class Account {
         geweigerd = 0
         leden = []
         uitgenodigd = []
+        binnen = false
         fase = .uit
         melding = nil
         return nil
@@ -496,6 +508,7 @@ final class Account {
         teamId = nil
         try? FileManager.default.removeItem(at: onthouden)
         wachtend = 0
+        binnen = false
         fase = .uit
         melding = nil
         // Alles staat in het account: dan is de telefoon daarna leeg, zodat een

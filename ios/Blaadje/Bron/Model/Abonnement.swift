@@ -2,8 +2,14 @@ import Foundation
 import Observation
 import StoreKit
 
-/// Het teamseizoen: één aankoop via Apple zet het team aan tot 31 juli, voor
-/// alle ouders. Het verlengt niet vanzelf; elk seizoen koopt iemand het opnieuw.
+/// Vier wedstrijden proberen, en daarna het teamseizoen: één aankoop via Apple
+/// zet het team aan tot 31 juli, voor alle ouders. Het verlengt niet vanzelf; elk
+/// seizoen koopt iemand het opnieuw.
+///
+/// Zonder seizoen en na de proef begint de app geen nieuwe wedstrijd. Een
+/// wedstrijd die al klaarstaat of loopt, raakt dit nooit. Omdat het bereik langs
+/// de lijn wegvalt, onthoudt de telefoon zelf wat de server het laatst zei, wat
+/// er hier gespeeld is en wat er hier gekocht is.
 ///
 /// De app geeft bij het kopen het team mee (`appAccountToken`), zodat de server
 /// weet welk team het is zonder te weten wie er betaalde. De server kijkt de
@@ -17,9 +23,16 @@ final class TeamAbonnement {
     /// In de schermtests: doen alsof er een ingelogd team is.
     static var proef: Bool { ProcessInfo.processInfo.arguments.contains("-proef-abonnement") }
 
-    struct Status: Equatable {
+    /// Zoveel wedstrijden probeer je. Op de server net zo (supabase/abonnement.sql).
+    static let proefWedstrijden = 4
+    /// Korter dan dit telt een wedstrijd niet: even aangetikt is niet gespeeld.
+    static let minstensSeconden: Double = 600
+
+    struct Status: Equatable, Codable {
         var aan: Bool
         var abonnementTot: Date?
+        /// Hoeveel proefwedstrijden de server van dit team telt.
+        var gespeeld = 0
 
         /// Wat `team_status` teruggeeft.
         static func lees(_ data: Data) -> Status? {
@@ -30,19 +43,7 @@ final class TeamAbonnement {
                 f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
                 return f.date(from: s) ?? ISO8601DateFormatter().date(from: s)
             }
-            return Status(aan: aan, abonnementTot: datum("abonnement_tot"))
-        }
-
-        /// In woorden, voor bij Meer.
-        func tekst(nu: Date = Date()) -> String {
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "nl_NL")
-            f.dateFormat = "d MMMM yyyy"
-            // Tot en met 31 juli: op de server is het 1 augustus, 0:00.
-            if let tot = abonnementTot, tot > nu { return "Het team staat aan tot en met \(f.string(from: tot.addingTimeInterval(-1)))." }
-            // Aan zonder aankoop kan alleen in de gratis periode (`gratis_tot` op de server).
-            if aan { return "Het team staat aan: tot januari is alles gratis." }
-            return "Het team staat uit. Zet het aan om ouders erbij te halen."
+            return Status(aan: aan, abonnementTot: datum("abonnement_tot"), gespeeld: o["proef_gespeeld"] as? Int ?? 0)
         }
 
         /// Is er een seizoen gekocht dat nu loopt?
@@ -62,6 +63,98 @@ final class TeamAbonnement {
     private(set) var bezig = false
     private(set) var melding: String?
 
+    /// Wedstrijden die op deze telefoon gespeeld zijn, per team.
+    private var hier: [String: [String]] {
+        didSet { opslag.set(hier, forKey: "proef.wedstrijden") }
+    }
+    /// Tot wanneer er op deze telefoon gekocht is, per team: voor als de server
+    /// het nog niet weet. Wie betaald heeft staat nooit voor een dichte deur.
+    private var hierGekocht: [String: Date] {
+        didSet { opslag.set(hierGekocht, forKey: "seizoen.gekocht") }
+    }
+
+    @ObservationIgnored private let opslag: UserDefaults
+    /// Het team van dit toestel, als dat bekend is. In tests iets anders.
+    @ObservationIgnored var team: () -> String? = { nil }
+
+    init(opslag: UserDefaults = .standard) {
+        self.opslag = opslag
+        hier = opslag.dictionary(forKey: "proef.wedstrijden") as? [String: [String]] ?? [:]
+        hierGekocht = opslag.dictionary(forKey: "seizoen.gekocht") as? [String: Date] ?? [:]
+    }
+
+    private var sleutel: String { team() ?? "" }
+
+    /// Wat de server het laatst zei; zonder bereik wat hij de vorige keer zei.
+    private var bekend: Status? {
+        status ?? opslag.data(forKey: "seizoen.status.\(sleutel)").flatMap { try? JSONDecoder().decode(Status.self, from: $0) }
+    }
+
+    /// Een wedstrijd die bewaard is. Telt hij mee voor de proef, dan onthouden we hem.
+    func gespeeld(_ wedstrijd: String, seconden: Double) {
+        guard seconden >= Self.minstensSeconden, !(hier[sleutel]?.contains(wedstrijd) ?? false) else { return }
+        hier[sleutel, default: []].append(wedstrijd)
+    }
+
+    /// Hoeveel proefwedstrijden er nog zijn.
+    var over: Int {
+        // Wat gespeeld is voordat het team bekend was (zonder bereik) telt ook.
+        let los = sleutel.isEmpty ? 0 : hier[""]?.count ?? 0
+        return max(0, Self.proefWedstrijden - max(bekend?.gespeeld ?? 0, (hier[sleutel]?.count ?? 0) + los))
+    }
+
+    /// Is er een seizoen gekocht dat nu loopt?
+    func gekocht(nu: Date = Date()) -> Bool {
+        if bekend?.gekocht(nu: nu) == true { return true }
+        return hierGekocht[sleutel].map { $0 > nu } ?? false
+    }
+
+    /// Mag er een nieuwe wedstrijd beginnen?
+    func magBeginnen(nu: Date = Date()) -> Bool {
+        gekocht(nu: nu) || over > 0
+    }
+
+    /// In woorden, voor bij Meer en op het beginscherm.
+    func stand(nu: Date = Date()) -> String {
+        if let tot = bekend?.abonnementTot ?? hierGekocht[sleutel], tot > nu {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "nl_NL")
+            f.dateFormat = "d MMMM yyyy"
+            // Tot en met 31 juli: op de server is het 1 augustus, 0:00.
+            return "Het team staat aan tot en met \(f.string(from: tot.addingTimeInterval(-1)))."
+        }
+        switch over {
+        case 0: return "Je \(Self.proefWedstrijden) proefwedstrijden zitten erop."
+        case 1: return "Proberen: nog 1 wedstrijd."
+        default: return "Proberen: nog \(over) wedstrijden."
+        }
+    }
+
+    /// Tot wanneer een seizoen geldt dat nu gekocht is: 1 augustus, en vanaf mei
+    /// dat van het jaar erna. Hetzelfde als `verwerk.ts` op de server.
+    static func geldigTot(gekocht: Date) -> Date {
+        var kalender = Calendar(identifier: .gregorian)
+        kalender.timeZone = TimeZone(identifier: "Europe/Amsterdam")!
+        let d = kalender.dateComponents([.year, .month], from: gekocht)
+        let jaar = d.month! >= 5 ? d.year! + 1 : d.year!
+        return kalender.date(from: DateComponents(year: jaar, month: 8, day: 1))!
+    }
+
+    /// Apple bevestigde een aankoop (of trok hem in) voor een team.
+    func onthoudAankoop(team: String, op: Date, ingetrokken: Bool = false) {
+        let tot = Self.geldigTot(gekocht: op)
+        if ingetrokken {
+            if hierGekocht[team] == tot { hierGekocht[team] = nil }
+        } else {
+            hierGekocht[team] = max(tot, hierGekocht[team] ?? tot)
+        }
+    }
+
+    private func onthoud(_ t: Transaction) {
+        guard let uuid = t.appAccountToken else { return }
+        onthoudAankoop(team: uuid.uuidString.lowercased(), op: t.purchaseDate, ingetrokken: t.revocationDate != nil)
+    }
+
     @ObservationIgnored private var aanbod: Product?
     @ObservationIgnored private var luisteraar: Task<Void, Never>?
     /// De stand van het team ophalen, en een aankoop melden bij de server. In tests iets anders.
@@ -73,23 +166,30 @@ final class TeamAbonnement {
     /// niet had, staat er dan alsnog).
     func start() {
         luisteraar?.cancel()
-        luisteraar = Task { [meld] in
+        luisteraar = Task { [weak self, meld] in
             for await uitkomst in Transaction.updates {
                 guard case .verified(let t) = uitkomst, t.productID == Self.product else { continue }
+                self?.onthoud(t)
                 _ = await meld(uitkomst.jwsRepresentation)
                 await t.finish()
             }
         }
-        Task { [meld] in
+        Task { [weak self, meld] in
             for await uitkomst in Transaction.currentEntitlements {
                 guard case .verified(let t) = uitkomst, t.productID == Self.product else { continue }
+                self?.onthoud(t)
                 _ = await meld(uitkomst.jwsRepresentation)
             }
         }
     }
 
     func ververs() async {
-        status = await haalStatus()
+        let van = sleutel
+        let nieuw = await haalStatus()
+        // Intussen een ander team: dan hoort dit antwoord er niet meer bij.
+        guard van == sleutel else { return }
+        status = nieuw
+        if let nieuw, let data = try? JSONEncoder().encode(nieuw) { opslag.set(data, forKey: "seizoen.status.\(van)") }
         if aanbod == nil {
             aanbod = try? await Product.products(for: [Self.product]).first
             prijs = aanbod?.displayPrice
@@ -111,6 +211,7 @@ final class TeamAbonnement {
                     melding = "Apple kon de aankoop niet bevestigen."
                     return
                 }
+                onthoud(t)
                 let gelukt = await meld(uitkomst.jwsRepresentation)
                 await t.finish()
                 melding = gelukt ? nil : "Gekocht, maar het team aanzetten lukte nog niet. Tik zo op Herstel een aankoop om het opnieuw te proberen."
@@ -134,6 +235,7 @@ final class TeamAbonnement {
         try? await AppStore.sync()
         for await uitkomst in Transaction.currentEntitlements {
             guard case .verified(let t) = uitkomst, t.productID == Self.product else { continue }
+            onthoud(t)
             _ = await meld(uitkomst.jwsRepresentation)
         }
         await ververs()

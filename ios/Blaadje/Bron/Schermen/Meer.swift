@@ -44,8 +44,8 @@ struct Meer: View {
     @ViewBuilder
     private var abonnementDeel: some View {
         Section {
-            if let status = abonnement.status {
-                Label(status.tekst(), systemImage: status.aan ? "checkmark.seal" : "exclamationmark.circle")
+            if abonnement.status != nil || abonnement.gekocht() {
+                Label(abonnement.stand(), systemImage: abonnement.magBeginnen() ? "checkmark.seal" : "exclamationmark.circle")
             }
             if abonnement.status?.kopen() ?? true {
                 Button {
@@ -67,15 +67,14 @@ struct Meer: View {
         } header: {
             Text("Teamseizoen")
         } footer: {
-            Text(abonnement.status?.gekocht() == true && abonnement.status?.kopen() == true
+            Text(abonnement.gekocht() && abonnement.status?.kopen() == true
                 ? "Het seizoen loopt tot en met 31 juli. Koop je nu, dan staat het team ook volgend seizoen aan."
-                : "Eén aankoop voor het hele team, tot en met 31 juli. Alle ouders volgen dan gratis mee.")
+                : "Eén aankoop voor het hele team, tot en met 31 juli. Alle ouders volgen gratis mee.")
         }
         .task(id: account.huidigTeam) { await abonnement.ververs() }
     }
 
     private var knopTekst: String {
-        if abonnement.status?.gekocht() == true { return "Koop het volgende seizoen" }
-        return abonnement.status?.aan == true ? "Koop dit seizoen" : "Zet het team aan voor dit seizoen"
+        abonnement.status?.gekocht() == true ? "Koop het volgende seizoen" : "Koop dit seizoen"
     }
 }

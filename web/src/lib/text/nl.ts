@@ -13,13 +13,13 @@ const landing = {
 	   titel hebben. Twee plekken, dus bij een wijziging allebei aanpassen. */
 	pageTitle: 'Blaadje — wedstrijdapp voor jeugdtrainers',
 	pageDescription:
-		'Je opstelling, je wissels en de speeltijd, bijgehouden terwijl je coacht. Werkt zonder bereik en zonder account, gewoon op je iPhone.',
+		'Je opstelling, je wissels en de speeltijd, bijgehouden terwijl je coacht. Vier wedstrijden proberen, en het werkt langs de lijn ook zonder bereik.',
 
 	heroLine1: 'Het blaadje in je hand,',
 	heroLine2: 'maar dan op je telefoon',
 	heroLead:
 		'Blaadje houdt je opstelling, je wissels en de speeltijd bij terwijl jij coacht. Een wissel kost twee tikken, en na afloop weet je precies wie hoe lang heeft gespeeld.',
-	heroSmall: 'Voor iPhone · geen account nodig · werkt zonder bereik',
+	heroSmall: 'Voor iPhone · vier wedstrijden proberen · werkt zonder bereik',
 
 	shotMatchAlt:
 		'Het wedstrijdscherm tijdens de eerste helft: de opstelling op het veld met de minuten onder elke naam, en de bank ernaast',
@@ -50,34 +50,28 @@ const landing = {
 		},
 		touchline: {
 			heading: 'Langs de lijn, niet achter een bureau',
-			body: 'Het scherm blijft aan zolang de klok loopt, je hoeft nergens te scrollen, en zonder bereik gaat alles gewoon door. Wat je invult blijft op je eigen telefoon staan.'
+			body: 'Het scherm blijft aan zolang de klok loopt, je hoeft nergens te scrollen, en zonder bereik gaat alles gewoon door.'
 		}
 	},
 
 	privacyHeading: 'Waar je gegevens blijven',
 	privacy1:
-		'Alles staat op je eigen toestel. Inloggen hoeft niet, en zolang jij dat niet wilt gaat er niets naar een server. Neem je wel een account, dan gaan je gegevens over een beveiligde verbinding en bepaal jij wie erbij kan.',
+		'Je logt in met je e-mailadres. Je team staat dan op je telefoon en veilig online, zodat je het terughaalt op een nieuwe telefoon. Je gegevens gaan over een beveiligde verbinding en jij bepaalt wie erbij kan.',
 	privacyShare:
 		'Deel je je team met een tweede trainer, dan ziet hij alles wat jij ziet: de spelers, de trainingen en het archief. Jullie zien ook elkaars e-mailadres, zodat iedereen kan nagaan wie er bij de gegevens van die kinderen kan. Uitnodigen gaat op adres en niet met een deelbare code, en je kunt iemand er ook weer uit halen.',
 	privacy2:
 		'Namen van kinderen zijn geen bijzaak. Daarom bewaart Blaadje alleen wat het echt nodig heeft: een voornaam, een linie, en de minuten die uit je wissels volgen. Geen beoordelingen, geen dossier.',
-	privacy3: {
-		bold: 'Daar zit ook een keerzijde aan.',
-		after:
-			'Staat je seizoen alleen op je telefoon, dan is het weg zodra die telefoon weg is: gestolen of in het water. Neem een account, dan staat je team ook online.'
-	},
 
 	priceHeading: 'Wat kost het?',
 	price: [
 		{
-			bold: 'Tot januari: gratis.',
-			after:
-				'Blaadje is nieuw, en ik wil dat zoveel mogelijk trainers het dit najaar langs de lijn uitproberen. Alles werkt.'
+			bold: 'Probeer vier wedstrijden.',
+			after: 'Alles werkt, en de ouders doen meteen mee.'
 		},
 		{
-			bold: 'Vanaf januari: € 9,99 per team per seizoen.',
+			bold: 'Daarna € 9,99 per team per seizoen.',
 			after:
-				'De opstelling, de wissels en de speeltijd zijn gratis. Voor € 9,99 volgen alle ouders mee, op elke telefoon: ze zien het programma en de stand en kiezen taken. Met de iPhone-app krijgen ze ook meldingen tijdens de wedstrijd. Eenmalig, je betaalt gewoon in de app. Een seizoen loopt tot en met 31 juli en verlengt niet automatisch, dus je beslist elk jaar opnieuw.'
+				'Eén aankoop in de app voor het hele team. Ouders volgen gratis mee, op elke telefoon: ze zien het programma en de stand en kiezen taken. Met de iPhone-app krijgen ze ook meldingen tijdens de wedstrijd. Een seizoen loopt tot en met 31 juli en verlengt niet automatisch, dus je beslist elk jaar opnieuw.'
 		}
 	],
 	priceClub: {
