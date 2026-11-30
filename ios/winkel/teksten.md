@@ -137,5 +137,9 @@ Tab "Meer" > "Account" > "Verwijder je account".
 
 ## Schermafdrukken
 
-In `schermen/`: `iphone/` (6,9 inch) en `ipad/` (13 inch). Sleep ze in de
-volgorde van de nummers.
+Sleep ze in de volgorde van de nummers.
+
+| Vak in App Store Connect | Map | Formaat |
+|---|---|---|
+| iPhone with Dynamic Island (medium display) | `schermen/iphone/` | 1206 × 2622 |
+| iPad 13" display | `schermen/ipad/` | 2064 × 2752 |
