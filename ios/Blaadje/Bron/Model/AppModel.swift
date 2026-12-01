@@ -279,8 +279,8 @@ final class AppModel {
         bewaar()
     }
 
-    func doelpunt(_ id: String?) {
-        MatchEventActions.goal(&toestand.match, nu: nu, spelerId: id)
+    func doelpunt(_ id: String?, eigen: Bool = false) {
+        MatchEventActions.goal(&toestand.match, nu: nu, spelerId: id, eigen: eigen)
         bewaar()
     }
 

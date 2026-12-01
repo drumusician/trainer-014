@@ -93,12 +93,19 @@ public enum MatchEventActions {
 		return !positionsOf(formation).contains { $0.id == van }
 	}
 
-	public static func goal(_ w: inout Match, nu: Double, spelerId: String?) {
-		ClockActions.log(&w, nu: nu, .goal) { $0.player = spelerId }
+	/** `eigen`: the opponent scored in his own net. It counts for us, with nobody as the scorer. */
+	public static func goal(_ w: inout Match, nu: Double, spelerId: String?, eigen: Bool = false) {
+		ClockActions.log(&w, nu: nu, .goal) {
+			$0.player = eigen ? nil : spelerId
+			$0.eigen = eigen ? true : nil
+		}
 	}
 
-	public static func goal(_ w: inout Match?, nu: Double, spelerId: String?) {
-		ClockActions.log(&w, nu: nu, .goal) { $0.player = spelerId }
+	public static func goal(_ w: inout Match?, nu: Double, spelerId: String?, eigen: Bool = false) {
+		ClockActions.log(&w, nu: nu, .goal) {
+			$0.player = eigen ? nil : spelerId
+			$0.eigen = eigen ? true : nil
+		}
 	}
 
 	public static func concede(_ w: inout Match, nu: Double) {
@@ -127,7 +134,7 @@ public enum MatchEventActions {
 		guard let w, let laatste = w.events.last else { return nil }
 		if isFormatieStap(laatste, w.formation) { return "Formatiewissel" }
 		switch laatste.type {
-		case .goal: return "Doelpunt"
+		case .goal: return laatste.eigen == true ? "Eigen doelpunt" : "Doelpunt"
 		case .conceded: return "Tegendoelpunt"
 		case .substitution: return "Wissel"
 		/* A position swap too. Tap the player who scored and then the one who set it

@@ -72,6 +72,8 @@ public struct MatchEvent: JSONModel, Equatable, Sendable {
 	public var playerB: String?
 	/** on a break: which part has just ended */
 	public var part: Int?
+	/** on a goal: the opponent put it in his own net, so there is no scorer */
+	public var eigen: Bool?
 
 	public init(
 		type: MatchEventType,
@@ -85,7 +87,8 @@ public struct MatchEvent: JSONModel, Equatable, Sendable {
 		positionB: String? = nil,
 		playerA: String? = nil,
 		playerB: String? = nil,
-		part: Int? = nil
+		part: Int? = nil,
+		eigen: Bool? = nil
 	) {
 		self.type = type
 		self.t = t
@@ -99,6 +102,7 @@ public struct MatchEvent: JSONModel, Equatable, Sendable {
 		self.playerA = playerA
 		self.playerB = playerB
 		self.part = part
+		self.eigen = eigen
 	}
 
 	public init(json: JSONValue) throws {
@@ -117,6 +121,7 @@ public struct MatchEvent: JSONModel, Equatable, Sendable {
 		playerA = o.str("playerA")
 		playerB = o.str("playerB")
 		part = o.int("part")
+		eigen = o.bool("eigen")
 	}
 
 	/* The web app writes `"player": null` on a goal nobody claimed, and both
@@ -143,6 +148,7 @@ public struct MatchEvent: JSONModel, Equatable, Sendable {
 			o["playerB"] = nullOf(playerB)
 		}
 		o.zet("part", part)
+		if eigen == true { o["eigen"] = .bool(true) }
 		return .object(o)
 	}
 }
@@ -587,6 +593,8 @@ public struct ArchivedMatch: JSONModel, Equatable, Sendable {
 	public var events: [MatchEvent]
 	/** the names as they were when you archived it */
 	public var names: OrderedDict<String>?
+	/** the line (V, M or A) of players who are no longer in the squad, so a replay still puts them in the right place on the bench */
+	public var lines: OrderedDict<String>?
 	/** who was not there that day. Without this you cannot tell two kinds of zero
 	    apart: was he absent, or on the bench all match? */
 	public var absent: [String]?
@@ -658,6 +666,13 @@ public struct ArchivedMatch: JSONModel, Equatable, Sendable {
 		} else {
 			names = nil
 		}
+		if let n = o["lines"]?.objectValue {
+			var uit = OrderedDict<String>()
+			for (k, v) in n.entries { uit[k] = v.stringValue }
+			lines = uit
+		} else {
+			lines = nil
+		}
 		absent = o.strings("absent")
 		playingTime = try (o.arr("playingTime") ?? []).map(PlayingTimeRow.init(json:))
 		lineup = try o.obj("lineup").map(Lineup.init(json:))
@@ -677,6 +692,7 @@ public struct ArchivedMatch: JSONModel, Equatable, Sendable {
 		o.zet("teamName", teamName)
 		o["events"] = .array(events.map(\.json))
 		if let names { o["names"] = .object(names.mapValues(JSONValue.string)) }
+		if let lines { o["lines"] = .object(lines.mapValues(JSONValue.string)) }
 		o.zet("absent", absent)
 		if let lineup { o["lineup"] = lineup.json }
 		o.zet("bench", bench)

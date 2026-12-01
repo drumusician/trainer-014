@@ -174,7 +174,7 @@ import Testing
 		let zonderWedstrijd = SyncModel.rijen(van: t, team: team)
 		SquadActions.removePlayer(&t, thijs)
 		let v = SyncModel.verschil(van: zonderWedstrijd, naar: SyncModel.rijen(van: t, team: team))
-		#expect(v.contains(.bij(tabel: "spelers", id: thijs.id, kolommen: ["weg": .tekst(SyncModel.nu), "linie": .tekst("")])))
+		#expect(v.contains(.bij(tabel: "spelers", id: thijs.id, kolommen: ["weg": .tekst(SyncModel.nu)])), "zijn linie (\(thijs.line.rawValue)) blijft gewoon staan")
 		#expect(!v.contains(.weg(tabel: "spelers", id: thijs.id)), "hij staat nog in bewaarde wedstrijden")
 		let na = try #require(heenEnTerug(t))
 		#expect(!na.players.contains { $0.name == "Thijs" })

@@ -174,6 +174,7 @@ struct Wedstrijd: View {
         if doelpuntKiezen {
             balk("Wie scoorde?") {
                 kleineKnop("Weet ik niet") { app.doelpunt(nil); doelpuntKiezen = false; Tik.gelukt() }
+                kleineKnop("Eigen doelpunt tegenstander") { app.doelpunt(nil, eigen: true); doelpuntKiezen = false; Tik.gelukt() }
                 kleineKnop("Annuleer") { doelpuntKiezen = false }
             }
         } else if assistVragen {

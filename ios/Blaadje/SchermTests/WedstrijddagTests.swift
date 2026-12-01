@@ -499,6 +499,29 @@ final class WedstrijddagTests: XCTestCase {
         beeld("h2-terug")
     }
 
+    func testEigenDoelpuntVanDeTegenstander() {
+        app.launchArguments = ["-proef-team"]
+        app.launch()
+
+        app.buttons["Nieuwe wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 5))
+        app.buttons["Begin"].tap()
+        XCTAssertTrue(app.buttons["Naar de opstelling"].waitForExistence(timeout: 5))
+        app.buttons["Naar de opstelling"].tap()
+        app.buttons["Naar de wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Aftrap"].waitForExistence(timeout: 5))
+        app.buttons["Aftrap"].tap()
+
+        app.buttons["Doelpunt"].tap()
+        let eigen = app.buttons["Eigen doelpunt tegenstander"]
+        XCTAssertTrue(eigen.waitForExistence(timeout: 5))
+        beeld("e1-kiezen")
+        eigen.tap()
+        XCTAssertFalse(app.buttons["Geen assist"].exists, "bij een eigen doelpunt is er geen maker en dus ook geen assist")
+        XCTAssertTrue(app.buttons["Eigen doelpunt terugdraaien"].waitForExistence(timeout: 5))
+        beeld("e2-gescoord")
+    }
+
     func testEenNieuwTeamOpzetten() {
         app.launchArguments = ["-proef-leeg"]
         app.launch()

@@ -22,6 +22,18 @@ public enum SquadActions {
 	}
 
 	public static func removePlayer(_ t: inout AppState, _ p: Player) {
+		/* In the matches he played, the replay should still put him in his line on the bench. */
+		if p.line != .geen {
+			for i in t.archive.indices where t.archive[i].lines?[p.id] == nil {
+				let a = t.archive[i]
+				let erbij = a.playingTime.contains { $0.id == p.id } || a.absent?.contains(p.id) == true
+					|| a.names?[p.id] != nil || a.lineup?.values.contains(p.id) == true || a.bench?.contains(p.id) == true
+				guard erbij else { continue }
+				var lines = a.lines ?? OrderedDict()
+				lines[p.id] = p.line.rawValue
+				t.archive[i].lines = lines
+			}
+		}
 		t.players = t.players.filter { $0.id != p.id }
 	}
 

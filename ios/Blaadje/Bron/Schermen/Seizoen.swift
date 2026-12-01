@@ -223,7 +223,7 @@ private struct Bewaard: View {
                     } bank: {
                         Bank(
                             bank: m.bench, formatie: formatie,
-                            speler: { id in id.flatMap { id in app.speler(id) ?? a.names?[id].map { Player(id: id, name: $0) } } },
+                            speler: { id in id.flatMap { id in app.speler(id) ?? a.names?[id].map { Player(id: id, name: $0, line: FieldLine(rawValue: a.lines?[id] ?? "") ?? .geen) } } },
                             leeg: "Niemand op de bank."
                         ) { _ in }
                     }
