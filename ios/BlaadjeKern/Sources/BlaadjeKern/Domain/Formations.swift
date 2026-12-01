@@ -218,13 +218,44 @@ public func knowsFormation(_ name: String?) -> Bool {
 	return FORMATIONS.contains(name)
 }
 
+/** The formations you can switch to without changing the number of players: those of the same format. */
+public func formatiesNaast(_ formation: String) -> [Format.Formatie] {
+	FORMATS.first { $0.formaties.contains { $0.sleutel == formation } }?.formaties ?? []
+}
+
+/**
+ * The position with this id. A match that changed formation along the way also
+ * has positions of the earlier one in its events; those we look up in the other
+ * formations, those of the same format first.
+ */
+public func positionSlot(_ plekId: String, _ formation: String) -> PositionSlot? {
+	if let plek = positionsOf(formation).first(where: { $0.id == plekId }) { return plek }
+	for naam in formatiesNaast(formation).map(\.sleutel) + alleFormaties() {
+		if let plek = positionsOf(naam).first(where: { $0.id == plekId }) { return plek }
+	}
+	return nil
+}
+
+/**
+ * The formation these positions belong to: the preferred one if they all fit in
+ * it, otherwise the first of the same format in which they do. For looking back
+ * at a moment before the formation changed.
+ */
+public func formatieVoor(_ plekken: [String], voorkeur: String) -> String {
+	func past(_ naam: String) -> Bool {
+		Set(plekken).isSubset(of: positionsOf(naam).map(\.id))
+	}
+	if past(voorkeur) { return voorkeur }
+	return formatiesNaast(voorkeur).map(\.sleutel).first(where: past) ?? voorkeur
+}
+
 /** The readable name of a position: CVl is called CV, TEN is called 10. */
 public func positionLabel(_ plekId: String, _ formation: String) -> String {
-	positionsOf(formation).first { $0.id == plekId }?.label ?? plekId
+	positionSlot(plekId, formation)?.label ?? plekId
 }
 
 public func positionLine(_ plekId: String, _ formation: String) -> Line {
-	positionsOf(formation).first { $0.id == plekId }?.line ?? .geen
+	positionSlot(plekId, formation)?.line ?? .geen
 }
 
 public func canKeep(_ p: Player) -> Bool {

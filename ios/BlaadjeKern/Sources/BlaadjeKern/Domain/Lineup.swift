@@ -81,3 +81,38 @@ public func convertLineup(
 		afgevallen: afgevallen
 	)
 }
+
+/**
+ * Who has to move where to change formation during a match. Everyone stays on the
+ * pitch: whoever has a position that also exists in the new formation stays put;
+ * the others go to the nearest open position, within their own line if there is
+ * one. The moves are listed in the order of the new formation.
+ */
+public func verplaatsingen(
+	_ lineup: Lineup,
+	_ vanFormatie: String,
+	_ naarFormatie: String
+) -> [(van: String, naar: String)] {
+	let nieuwePlekken = positionsOf(naarFormatie)
+	let nieuweIds = Set(nieuwePlekken.map(\.id))
+	var weg = positionsOf(vanFormatie).filter { lineup[$0.id].gevuld != nil && !nieuweIds.contains($0.id) }
+	var open = nieuwePlekken.filter { lineup[$0.id].gevuld == nil }
+	var uit: [String: String] = [:]
+
+	for zelfdeLinie in [true, false] {
+		while true {
+			var beste: (van: Int, naar: Int, afstand: Double)?
+			for (i, a) in weg.enumerated() {
+				for (j, b) in open.enumerated() where !zelfdeLinie || a.line == b.line {
+					let afstand = (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)
+					if beste == nil || afstand < beste!.afstand { beste = (i, j, afstand) }
+				}
+			}
+			guard let beste else { break }
+			uit[open.remove(at: beste.naar).id] = weg.remove(at: beste.van).id
+		}
+	}
+
+	return nieuwePlekken.compactMap { p in uit[p.id].map { (van: $0, naar: p.id) } }
+}
+

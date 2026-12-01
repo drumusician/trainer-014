@@ -289,6 +289,14 @@ struct Wedstrijd: View {
                 if !app.afgetrapt {
                     Button { naarAanwezig() } label: { Label("Wie is er?", systemImage: "person.2") }
                 }
+                if let w = app.match, !w.finished {
+                    Picker(selection: Binding(get: { w.formation }, set: { app.wisselFormatie($0); Tik.stevig() })) {
+                        ForEach(formatiesNaast(w.formation), id: \.sleutel) { f in Text(f.sleutel).tag(f.sleutel) }
+                    } label: {
+                        Label("Formatie", systemImage: "square.grid.3x3")
+                    }
+                    .pickerStyle(.menu)
+                }
                 Button { planTonen = true } label: {
                     let n = nogOpen(app.match, nu: app.nu)
                     Label(n > 0 ? "Wisselplan (\(n))" : "Wisselplan", systemImage: "list.bullet.clipboard")

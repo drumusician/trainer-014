@@ -436,6 +436,41 @@ final class WedstrijddagTests: XCTestCase {
         XCTAssertFalse(app.buttons["Wissel"].exists, "een gedane stap hoort weg te zijn")
     }
 
+    func testInDeRustAndersGaanStaan() {
+        app.launchArguments = ["-proef-team"]
+        app.launch()
+
+        app.buttons["Nieuwe wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 5))
+        app.buttons["Begin"].tap()
+        XCTAssertTrue(app.buttons["Naar de opstelling"].waitForExistence(timeout: 5))
+        app.buttons["Naar de opstelling"].tap()
+        app.buttons["Naar de wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Aftrap"].waitForExistence(timeout: 5))
+        app.buttons["Aftrap"].tap()
+        app.buttons["Einde 1e helft"].tap()
+
+        // Van 4-3-3 naar de ruit: de middelste zakt, de rechtsbuiten komt erachter.
+        app.buttons["Meer opties"].tap()
+        let formatie = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Formatie")).firstMatch
+        XCTAssertTrue(formatie.waitForExistence(timeout: 5))
+        beeld("f1-menu")
+        formatie.tap()
+        let ruit = app.buttons["4-4-2 diamond"]
+        XCTAssertTrue(ruit.waitForExistence(timeout: 5))
+        beeld("f2-keuze")
+        ruit.tap()
+        XCTAssertTrue(app.buttons["10: Ruben"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["VM: Jesse"].exists)
+        XCTAssertTrue(app.buttons["Bank: Stijn"].exists, "niemand gaat eraf")
+        beeld("f3-ruit")
+
+        // Eén tik terug.
+        app.buttons["Formatiewissel terugdraaien"].tap()
+        XCTAssertTrue(app.buttons["RB: Ruben"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["10: Ruben"].exists)
+    }
+
     func testEenNieuwTeamOpzetten() {
         app.launchArguments = ["-proef-leeg"]
         app.launch()

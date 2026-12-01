@@ -272,6 +272,13 @@ final class AppModel {
         bewaar()
     }
 
+    /// Tijdens de wedstrijd anders gaan staan. Alleen deze wedstrijd; het team houdt zijn formatie.
+    func wisselFormatie(_ formatie: String) {
+        guard MatchEventActions.wisselFormatie(&toestand.match, nu: nu, naar: formatie) else { return }
+        gekozenPlek = nil
+        bewaar()
+    }
+
     func doelpunt(_ id: String?) {
         MatchEventActions.goal(&toestand.match, nu: nu, spelerId: id)
         bewaar()

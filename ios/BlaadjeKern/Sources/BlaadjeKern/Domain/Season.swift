@@ -223,9 +223,8 @@ public func spelerSeizoen(_ t: AppState, _ id: String) -> SpelerSeizoen {
 		if seconden > 0 { uit.gespeeld += 1 }
 		uit.doelpunten += goals
 		uit.assists += assists
-		let slots = positionsOf(a.formation)
 		for (plek, s) in (rij?.positions ?? OrderedDict()).entries {
-			let label = slots.first { $0.id == plek }?.label ?? plek
+			let label = positionLabel(plek, a.formation)
 			plekken[label] = (plekken[label] ?? 0) + s
 		}
 	}
