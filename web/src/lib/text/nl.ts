@@ -85,7 +85,7 @@ const landing = {
 
 	/* Vul hier het adres in zodra Blaadje in de App Store staat; dan verschijnt de
 	   knop vanzelf bovenaan en onderaan de pagina. */
-	appStoreUrl: null as string | null,
+	appStoreUrl: "https://apps.apple.com/nl/app/id6822437923" as string | null,
 	appStore: 'Download in de App Store',
 	appStoreSoon: 'Binnenkort in de App Store',
 
