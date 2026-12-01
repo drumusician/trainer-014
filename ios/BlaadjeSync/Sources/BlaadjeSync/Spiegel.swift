@@ -44,7 +44,7 @@ enum Tabellen {
 			("verslag_met_wissels", .getal), ("standaardopstelling", .tekst),
 		]),
 		("spelers", [
-			("team_id", .tekst), ("naam", .tekst), ("linie", .tekst), ("keept", .getal), ("weg", .tekst), ("gemaakt", .tekst),
+			("team_id", .tekst), ("naam", .tekst), ("linie", .tekst), ("keept", .getal), ("gast", .getal), ("weg", .tekst), ("gemaakt", .tekst),
 		]),
 		("wedstrijden", [
 			("team_id", .tekst), ("datum", .tekst), ("tegenstander", .tekst), ("thuis", .getal), ("status", .tekst),

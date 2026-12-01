@@ -17,6 +17,21 @@ public enum SquadActions {
 		}
 	}
 
+	/** Someone from another team for this match. He goes on the bench and is gone again after the match. */
+	public static func addGuest(
+		_ t: inout AppState, _ naam: String, nieuwId: () -> String = IdGenerator.standaard("p")
+	) {
+		let name = naam.jsTrim()
+		guard !name.isEmpty else { return }
+		t.players.append(Player(id: nieuwId(), name: name, line: .geen, guest: true))
+		if t.match != nil { MatchActions.rebuildBench(&t) }
+	}
+
+	/** Called when a match is over (or dropped): guests do not stay in the squad. */
+	public static func removeGuests(_ t: inout AppState) {
+		t.players.removeAll { $0.guest == true }
+	}
+
 	public static func renamePlayer(_ p: inout Player, _ name: String) {
 		p.name = name.jsTrim()
 	}

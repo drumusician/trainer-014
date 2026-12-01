@@ -14,6 +14,8 @@ struct Wedstrijd: View {
     @State private var assistVragen = false
     @State private var maker: String?
     @State private var klokBijstellen = false
+    @State private var gastErbij = false
+    @State private var gastNaam = ""
     @State private var afsluitenVragen = false
     /// Het einde van een helft terugdraaien zet de klok weer aan: dat vragen we na.
     @State private var helftTerugVragen = false
@@ -54,6 +56,13 @@ struct Wedstrijd: View {
             }
             .background(Color(.systemBackground))
             .sheet(isPresented: $planTonen) { Wisselplan() }
+            .alert("Invaller van een ander team", isPresented: $gastErbij) {
+                TextField("Naam", text: $gastNaam).textInputAutocapitalization(.words)
+                Button("Erbij") { app.voegGastToe(gastNaam) }
+                Button("Annuleer", role: .cancel) {}
+            } message: {
+                Text("Hij staat op de bank en gaat na de wedstrijd weer uit je selectie.")
+            }
             .sheet(isPresented: $klokBijstellen) { KlokBijstellen().presentationDetents([.height(250)]) }
             .confirmationDialog("Wedstrijd afsluiten?", isPresented: $afsluitenVragen, titleVisibility: .visible) {
                 Button("Afsluiten", role: .destructive) {
@@ -313,6 +322,9 @@ struct Wedstrijd: View {
                         Label("Formatie", systemImage: "square.grid.3x3")
                     }
                     .pickerStyle(.menu)
+                }
+                if app.match?.finished == false {
+                    Button { gastNaam = ""; gastErbij = true } label: { Label("Invaller van een ander team", systemImage: "person.badge.plus") }
                 }
                 Button { planTonen = true } label: {
                     let n = nogOpen(app.match, nu: app.nu)

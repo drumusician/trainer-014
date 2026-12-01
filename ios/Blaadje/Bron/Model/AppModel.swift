@@ -143,6 +143,11 @@ final class AppModel {
         bewaar()
     }
 
+    func voegGastToe(_ naam: String) {
+        SquadActions.addGuest(&toestand, naam, nieuwId: AppModel.nieuwKenmerk)
+        bewaar()
+    }
+
     func hernoem(_ id: String, _ naam: String) {
         guard let i = toestand.players.firstIndex(where: { $0.id == id }) else { return }
         SquadActions.renamePlayer(&toestand.players[i], naam)

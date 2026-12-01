@@ -141,10 +141,12 @@ public enum SyncModel {
 		for p in t.players {
 			let id = m(p.id)
 			guard bekend.insert(id).inserted else { continue }
-			zet("spelers", id, [
+			var kolommen: [String: Cel] = [
 				"team_id": .tekst(team), "naam": .tekst(knip(p.name, 60, anders: "?")),
 				"linie": .tekst(p.line.rawValue), "keept": ja(p.keeper == true), "weg": .leeg,
-			])
+			]
+			if p.guest == true { kolommen["gast"] = .getal(1) }
+			zet("spelers", id, kolommen)
 		}
 		var vroeger = OrderedDict<String>()
 		var vroegerLinie: [String: String] = [:]
@@ -465,7 +467,8 @@ public enum SyncModel {
 		t.players = spelers.filter { s($0, "weg").gevuld == nil }.map { r in
 			Player(
 				id: s(r, "id") ?? "", name: s(r, "naam") ?? "",
-				line: FieldLine(rawValue: s(r, "linie") ?? "") ?? .geen, keeper: ja(r, "keept") ? true : nil
+				line: FieldLine(rawValue: s(r, "linie") ?? "") ?? .geen, keeper: ja(r, "keept") ? true : nil,
+				guest: ja(r, "gast") ? true : nil
 			)
 		}
 		var vroegereLinie: [String: String] = [:]

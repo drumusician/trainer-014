@@ -18,12 +18,15 @@ public struct Player: JSONModel, Equatable, Identifiable, Sendable {
 	public var line: FieldLine
 	/** Can keep. Separate from the field line. */
 	public var keeper: Bool?
+	/** Plays along for one match, from another team. Leaves the squad when the match is over. */
+	public var guest: Bool?
 
-	public init(id: String, name: String, line: FieldLine = .geen, keeper: Bool? = nil) {
+	public init(id: String, name: String, line: FieldLine = .geen, keeper: Bool? = nil, guest: Bool? = nil) {
 		self.id = id
 		self.name = name
 		self.line = line
 		self.keeper = keeper
+		self.guest = guest
 	}
 
 	public init(json: JSONValue) throws {
@@ -31,6 +34,7 @@ public struct Player: JSONModel, Equatable, Identifiable, Sendable {
 		id = o.str("id") ?? ""
 		name = o.str("name") ?? ""
 		keeper = o.bool("keeper")
+		guest = o.bool("guest")
 		/* Older storage: 'K' used to be a line. Keeping now sits alongside it. */
 		if o.str("line") == "K" {
 			line = .geen
@@ -46,6 +50,7 @@ public struct Player: JSONModel, Equatable, Identifiable, Sendable {
 		o["name"] = .string(name)
 		o["line"] = .string(line.rawValue)
 		o.zet("keeper", keeper)
+		if guest == true { o["guest"] = .bool(true) }
 		return .object(o)
 	}
 }

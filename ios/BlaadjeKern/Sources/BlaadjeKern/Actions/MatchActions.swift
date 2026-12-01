@@ -159,6 +159,7 @@ public enum MatchActions {
 		t.archive.insert(regel, at: 0)
 		w.archived = true
 		t.match = w
+		SquadActions.removeGuests(&t)
 		return regel
 	}
 }

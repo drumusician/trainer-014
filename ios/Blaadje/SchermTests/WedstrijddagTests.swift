@@ -522,6 +522,30 @@ final class WedstrijddagTests: XCTestCase {
         beeld("e2-gescoord")
     }
 
+    func testInvallerVanEenAnderTeam() {
+        app.launchArguments = ["-proef-team"]
+        app.launch()
+
+        app.buttons["Nieuwe wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 5))
+        app.buttons["Begin"].tap()
+        XCTAssertTrue(app.buttons["Naar de opstelling"].waitForExistence(timeout: 5))
+        app.buttons["Naar de opstelling"].tap()
+        app.buttons["Naar de wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Aftrap"].waitForExistence(timeout: 5))
+        app.buttons["Aftrap"].tap()
+
+        app.buttons["Meer opties"].tap()
+        app.buttons["Invaller van een ander team"].tap()
+        let naam = app.textFields["Naam"]
+        XCTAssertTrue(naam.waitForExistence(timeout: 5))
+        naam.typeText("Jens")
+        beeld("g1-naam")
+        app.buttons["Erbij"].tap()
+        XCTAssertTrue(app.staticTexts["Jens"].waitForExistence(timeout: 5), "hij staat op de bank")
+        beeld("g2-op-de-bank")
+    }
+
     func testEenNieuwTeamOpzetten() {
         app.launchArguments = ["-proef-leeg"]
         app.launch()

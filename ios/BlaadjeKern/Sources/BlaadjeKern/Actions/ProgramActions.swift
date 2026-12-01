@@ -113,6 +113,7 @@ public enum ProgramActions {
 	public static func haalWeg(_ t: inout AppState, _ id: String) -> Bool {
 		if openNogNiet(t)?.id == id {
 			t.match = nil
+			SquadActions.removeGuests(&t)
 		} else {
 			guard t.program.contains(where: { $0.id == id }) else { return false }
 			t.program.removeAll { $0.id == id }
@@ -161,6 +162,7 @@ public enum ProgramActions {
 		w.fromProgram = nil
 		w.keptBy = nil
 		t.match = nil
+		SquadActions.removeGuests(&t)
 		t.program.removeAll { $0.id == w.id }
 		t.program.append(w)
 		sorteer(&t)
