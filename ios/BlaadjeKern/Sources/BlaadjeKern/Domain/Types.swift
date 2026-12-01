@@ -244,6 +244,11 @@ public struct Match: JSONModel, Equatable, Identifiable, Sendable {
 	public var part: Int
 	/** between two parts: the clock is stopped and the next has yet to begin */
 	public var inBreak: Bool
+	/**
+	 * When the last part was ended, in ms, if the clock was running then. With it,
+	 * a part ended by mistake can be undone without losing time.
+	 */
+	public var breakSince: Double?
 	public var finished: Bool
 	/** how it went, in your own words */
 	public var note: String?
@@ -331,6 +336,7 @@ public struct Match: JSONModel, Equatable, Identifiable, Sendable {
 		parts = o.int("parts") ?? 2
 		part = o.int("part") ?? 1
 		inBreak = o.bool("inBreak") ?? false
+		breakSince = o.num("breakSince")
 		finished = o.bool("finished") ?? false
 		note = o.str("note")
 		archived = o.bool("archived")
@@ -356,6 +362,7 @@ public struct Match: JSONModel, Equatable, Identifiable, Sendable {
 		o["parts"] = .number(Double(parts))
 		o["part"] = .number(Double(part))
 		o["inBreak"] = .bool(inBreak)
+		if let breakSince { o["breakSince"] = .number(breakSince) }
 		o["finished"] = .bool(finished)
 		o.zet("absent", absent)
 		o.zet("note", note)

@@ -471,6 +471,34 @@ final class WedstrijddagTests: XCTestCase {
         XCTAssertFalse(app.buttons["10: Ruben"].exists)
     }
 
+    func testPerOngelukDeHelftBeeindigd() {
+        app.launchArguments = ["-proef-team"]
+        app.launch()
+
+        app.buttons["Nieuwe wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 5))
+        app.buttons["Begin"].tap()
+        XCTAssertTrue(app.buttons["Naar de opstelling"].waitForExistence(timeout: 5))
+        app.buttons["Naar de opstelling"].tap()
+        app.buttons["Naar de wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Aftrap"].waitForExistence(timeout: 5))
+        app.buttons["Aftrap"].tap()
+        app.buttons["Einde 1e helft"].tap()
+
+        // De klok weer aangezet, en dan pas gezien dat het te vroeg was.
+        app.buttons["Start 2e helft"].tap()
+        XCTAssertTrue(app.buttons["Pauze"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Einde 1e helft"].exists)
+        app.buttons["Einde 1e helft terugdraaien"].tap()
+        let ja = app.buttons["Terugdraaien"]
+        XCTAssertTrue(ja.waitForExistence(timeout: 5), "eerst even vragen")
+        beeld("h1-vraag")
+        ja.tap()
+        XCTAssertTrue(app.buttons["Einde 1e helft"].waitForExistence(timeout: 5), "de eerste helft loopt weer")
+        XCTAssertTrue(app.buttons["Pauze"].exists)
+        beeld("h2-terug")
+    }
+
     func testEenNieuwTeamOpzetten() {
         app.launchArguments = ["-proef-leeg"]
         app.launch()

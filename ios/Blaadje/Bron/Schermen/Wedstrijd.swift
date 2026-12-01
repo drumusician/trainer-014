@@ -15,6 +15,8 @@ struct Wedstrijd: View {
     @State private var maker: String?
     @State private var klokBijstellen = false
     @State private var afsluitenVragen = false
+    /// Het einde van een helft terugdraaien zet de klok weer aan: dat vragen we na.
+    @State private var helftTerugVragen = false
     @State private var planTonen = false
 
     var body: some View {
@@ -253,6 +255,12 @@ struct Wedstrijd: View {
 
     // MARK: - onderin
 
+    private func draaiTerug() {
+        app.draaiTerug()
+        assistVragen = false
+        Tik.licht()
+    }
+
     private var knoppen: some View {
         HStack(spacing: 8) {
             Button {
@@ -274,13 +282,21 @@ struct Wedstrijd: View {
 
             if let wat = app.terugTeDraaien {
                 Button {
-                    app.draaiTerug()
-                    assistVragen = false
-                    Tik.licht()
+                    if app.match?.events.last?.type == .break {
+                        helftTerugVragen = true
+                    } else {
+                        draaiTerug()
+                    }
                 } label: { Image(systemName: "arrow.uturn.backward") }
                     .buttonStyle(TweedeKnop())
                     .frame(width: 52)
                     .accessibilityLabel("\(wat) terugdraaien")
+                    .confirmationDialog("\(wat) terugdraaien?", isPresented: $helftTerugVragen, titleVisibility: .visible) {
+                        Button("Terugdraaien") { draaiTerug() }
+                        Button("Annuleer", role: .cancel) {}
+                    } message: {
+                        Text("De klok telt door alsof je niet had gedrukt.")
+                    }
             }
 
             Menu {

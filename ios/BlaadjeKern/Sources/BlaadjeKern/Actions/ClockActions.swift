@@ -99,6 +99,7 @@ public enum ClockActions {
 			w.inBreak = false
 			if !w.running { toggleRunning(&w, nu: nu, vandaag: vandaag) }
 		} else if w.part < w.parts {
+			w.breakSince = w.running ? nu : nil
 			if w.running { toggleRunning(&w, nu: nu, vandaag: vandaag) }
 			let deel = w.part
 			log(&w, nu: nu, .break) { $0.part = deel }

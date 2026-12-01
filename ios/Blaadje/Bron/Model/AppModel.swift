@@ -295,6 +295,8 @@ final class AppModel {
 
     func draaiTerug() {
         guard MatchEventActions.undoLast(&toestand.match) else { return }
+        // Na het terugdraaien van een helft loopt de klok weer.
+        nu = echtNu
         gekozenPlek = nil
         bewaar()
     }

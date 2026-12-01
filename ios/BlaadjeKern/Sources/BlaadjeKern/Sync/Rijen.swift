@@ -210,6 +210,7 @@ public enum SyncModel {
 			klok["running"] = .bool(w.running)
 			klok["part"] = .number(Double(w.part))
 			klok["inBreak"] = .bool(w.inBreak)
+			if let sinds = w.breakSince { klok["breakSince"] = .number(sinds) }
 			klok["finished"] = .bool(w.finished)
 			klok.zet("keptBy", w.keptBy)
 			if w.fromProgram == true { klok["uitProgramma"] = .bool(true) }
@@ -521,6 +522,7 @@ public enum SyncModel {
 				time: s(r, "aanvang"),
 				fromProgram: klok.bool("uitProgramma") == true ? true : nil
 			)
+			t.match?.breakSince = klok.num("breakSince")
 			if var w = t.match {
 				MatchActions.zonderAfwezigen(&w)
 				t.match = w

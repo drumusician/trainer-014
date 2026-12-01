@@ -133,6 +133,8 @@ public enum MatchEventActions {
 		/* A position swap too. Tap the player who scored and then the one who set it
 		   up, and you have accidentally made a swap — that has to be undoable. */
 		case .swap: return "Positiewissel"
+		/* The end of a part is one tap too, right next to pause. */
+		case .break: return w.finished ? nil : "Einde " + partName(laatste.part ?? 1, w.parts)
 		default: return nil
 		}
 	}
@@ -149,6 +151,18 @@ public enum MatchEventActions {
 			}
 			w.formation = formatieVoor(w.lineup.positions.filter { w.lineup[$0].gevuld != nil }, voorkeur: formation)
 			return true
+		}
+		if laatste.type == .break {
+			/* As if the part never ended: back in it, and the clock counts on from
+			   that moment. Had you paused the clock yourself, it stays as it is. */
+			w.part = laatste.part ?? w.part
+			w.inBreak = false
+			if let since = w.breakSince {
+				w.elapsed = laatste.t
+				w.since = since
+				w.running = true
+			}
+			w.breakSince = nil
 		}
 		if laatste.type == .substitution, let position = laatste.position.gevuld {
 			w.lineup[position] = laatste.off
