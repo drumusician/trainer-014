@@ -75,7 +75,7 @@ Uitrollen, terugrollen en gegevens terughalen staat in [UITROLLEN.md](../UITROLL
 
 5. Project Settings → API Keys → tabje **Publishable and secret API keys** → de `sb_publishable_...` sleutel. Die staat samen met de project-URL boven in `app/index.html`. Allebei openbaar bedoeld; RLS doet het echte werk.
 
-De ingebouwde mail van Supabase heeft een lage limiet (een paar per uur) en is bedoeld om te testen. Voor jezelf is dat genoeg. Zodra er meer trainers op zitten: Authentication → SMTP Settings met een eigen afzender, anders komen de codes niet aan.
+De inlogmail gaat via Resend (Authentication → SMTP Settings, afzender tjaco@blaadje.app). De gratis Resend heeft een daglimiet; zodra er veel trainers per dag nieuw inloggen, ga je naar een betaald plan. Supabase heeft daarnaast een eigen limiet per uur (Authentication → Rate Limits).
 
 ## Hoe de app het gebruikt
 
