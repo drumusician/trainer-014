@@ -43,7 +43,7 @@ final class AbonnementTests: XCTestCase {
 
         let jws = try XCTUnwrap(server.gemeld.last)
         let aankoop = try inhoud(jws)
-        XCTAssertEqual(aankoop["productId"] as? String, "app.blaadje.ios.seizoen")
+        XCTAssertEqual(aankoop["productId"] as? String, "app.blaadje.ios.teamseizoen")
         XCTAssertEqual((aankoop["appAccountToken"] as? String)?.lowercased(), team, "de server weet zo welk team het is")
         XCTAssertNotNil(aankoop["purchaseDate"], "de server rekent vanaf de aankoopdatum het seizoen uit")
         XCTAssertNil(abonnement.melding)
@@ -51,8 +51,8 @@ final class AbonnementTests: XCTestCase {
     }
 
     func testHetProductBestaat() async throws {
-        let producten = try await Product.products(for: ["app.blaadje.ios.seizoen"])
-        XCTAssertEqual(producten.map(\.id), ["app.blaadje.ios.seizoen"])
+        let producten = try await Product.products(for: ["app.blaadje.ios.teamseizoen"])
+        XCTAssertEqual(producten.map(\.id), ["app.blaadje.ios.teamseizoen"])
         XCTAssertEqual(producten.first?.type, .nonRenewable, "een seizoen verlengt niet vanzelf")
     }
 

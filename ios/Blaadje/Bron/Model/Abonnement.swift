@@ -18,7 +18,7 @@ import StoreKit
 @MainActor
 @Observable
 final class TeamAbonnement {
-    static let product = "app.blaadje.ios.seizoen"
+    static let product = "app.blaadje.ios.teamseizoen"
 
     /// In de schermtests: doen alsof er een ingelogd team is.
     static var proef: Bool { ProcessInfo.processInfo.arguments.contains("-proef-abonnement") }

@@ -12,7 +12,7 @@
           "locale" : "nl_NL"
         }
       ],
-      "productID" : "app.blaadje.ios.seizoen",
+      "productID" : "app.blaadje.ios.teamseizoen",
       "referenceName" : "Teamseizoen",
       "type" : "NonRenewingSubscription"
     }

@@ -83,7 +83,7 @@ staan alleen Consumable en Non-Consumable.
 | Veld | Waarde |
 |---|---|
 | Type | Non-Renewing Subscription |
-| Product-ID | `app.blaadje.ios.seizoen` |
+| Product-ID | `app.blaadje.ios.teamseizoen` |
 | Prijs | € 9,99, Nederland als basisland |
 | Weergavenaam | `Teamseizoen` |
 | Omschrijving | `Je hele team, tot en met 31 juli.` |

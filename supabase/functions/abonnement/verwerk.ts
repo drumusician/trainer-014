@@ -37,7 +37,7 @@ export interface Vastlegging {
   ingetrokken: boolean;
 }
 
-export const PRODUCTEN = ["app.blaadje.ios.seizoen"];
+export const PRODUCTEN = ["app.blaadje.ios.teamseizoen"];
 
 /**
  * Tot wanneer een teamseizoen geldt dat op dit moment gekocht is: 1 augustus,

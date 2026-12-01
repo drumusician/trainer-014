@@ -51,18 +51,18 @@ do $$
 declare
   team uuid := 'dddddddd-0000-0000-0000-00000000000d';
 begin
-  perform public.abonnement_bij('1000000123', team, 'app.blaadje.ios.seizoen', timestamptz '2027-08-01 00:00+02', 'Sandbox', false);
+  perform public.abonnement_bij('1000000123', team, 'app.blaadje.ios.teamseizoen', timestamptz '2027-08-01 00:00+02', 'Sandbox', false);
   if not public.team_aan(team, timestamptz '2027-03-01') then raise exception 'met een seizoen staat het team uit'; end if;
   if public.team_aan(team, timestamptz '2027-08-02') then raise exception 'na het seizoen staat het team nog aan'; end if;
 
   -- een oud bericht van Apple dat later binnenkomt zet de datum niet terug
-  perform public.abonnement_bij('1000000123', team, 'app.blaadje.ios.seizoen', timestamptz '2027-06-01', 'Sandbox', false);
+  perform public.abonnement_bij('1000000123', team, 'app.blaadje.ios.teamseizoen', timestamptz '2027-06-01', 'Sandbox', false);
   if not public.team_aan(team, timestamptz '2027-07-01') then raise exception 'een oud bericht zette de verloopdatum terug'; end if;
 
   -- terugbetaald: uit
-  perform public.abonnement_bij('1000000123', team, 'app.blaadje.ios.seizoen', timestamptz '2027-08-01 00:00+02', 'Sandbox', true);
+  perform public.abonnement_bij('1000000123', team, 'app.blaadje.ios.teamseizoen', timestamptz '2027-08-01 00:00+02', 'Sandbox', true);
   if public.team_aan(team, timestamptz '2027-03-01') then raise exception 'een terugbetaald seizoen houdt het team aan'; end if;
-  perform public.abonnement_bij('1000000123', team, 'app.blaadje.ios.seizoen', timestamptz '2027-08-01 00:00+02', 'Sandbox', false);
+  perform public.abonnement_bij('1000000123', team, 'app.blaadje.ios.teamseizoen', timestamptz '2027-08-01 00:00+02', 'Sandbox', false);
 end $$;
 reset role;
 
@@ -133,7 +133,7 @@ begin
     raise exception 'met het team uit gaan er toch herinneringen uit';
   end if;
   -- En weer met een seizoen: dan gaat het gewoon.
-  perform public.abonnement_bij('1000000123', 'dddddddd-0000-0000-0000-00000000000d', 'app.blaadje.ios.seizoen', now() + interval '1 year', 'Production', false);
+  perform public.abonnement_bij('1000000123', 'dddddddd-0000-0000-0000-00000000000d', 'app.blaadje.ios.teamseizoen', now() + interval '1 year', 'Production', false);
   if jsonb_array_length(public.herinneringen(avond)) = 0 then
     raise exception 'met een seizoen gaan er geen herinneringen uit';
   end if;

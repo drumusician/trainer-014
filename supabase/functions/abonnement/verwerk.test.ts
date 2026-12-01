@@ -33,7 +33,7 @@ const nakijker = maakNakijker([der(pem("root.pem"))], "app.blaadje.ios", "Sandbo
 const team = "11111111-1111-4111-8111-111111111111";
 const aankoop = (extra: object = {}) => ({
   transactionId: "2000000001", originalTransactionId: "1000000123", bundleId: "app.blaadje.ios",
-  productId: "app.blaadje.ios.seizoen", type: "Non-Renewing Subscription", environment: "Sandbox",
+  productId: "app.blaadje.ios.teamseizoen", type: "Non-Renewing Subscription", environment: "Sandbox",
   signedDate: Date.now(), purchaseDate: Date.UTC(2026, 9, 14),
   appAccountToken: team, ...extra,
 });
@@ -41,7 +41,7 @@ const aankoop = (extra: object = {}) => ({
 Deno.test("een aankoop van de app zet het team aan tot het einde van het seizoen", async () => {
   const regel = await verwerk({ transactie: await teken(aankoop()) }, nakijker);
   assertEquals(regel, {
-    id: "1000000123", team, product: "app.blaadje.ios.seizoen",
+    id: "1000000123", team, product: "app.blaadje.ios.teamseizoen",
     verloopt: "2027-07-31T22:00:00.000Z", omgeving: "Sandbox", ingetrokken: false,
   });
 });

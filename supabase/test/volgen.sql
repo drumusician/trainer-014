@@ -39,7 +39,7 @@ insert into public.gebeurtenissen (id, team_id, wedstrijd_id, soort, t, deel, sp
 commit;
 
 -- Het team heeft het seizoen gekocht (abonnement.sql); zonder dat ziet een ouder niets.
-select public.abonnement_bij('seizoen-JO14-1', 'cccccccc-0000-0000-0000-00000000000c', 'app.blaadje.ios.seizoen', now() + interval '1 year', 'Sandbox', false);
+select public.abonnement_bij('seizoen-JO14-1', 'cccccccc-0000-0000-0000-00000000000c', 'app.blaadje.ios.teamseizoen', now() + interval '1 year', 'Sandbox', false);
 
 -- ---------- wat een volger ziet ----------
 begin;
