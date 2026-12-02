@@ -89,8 +89,8 @@ staan alleen Consumable en Non-Consumable.
 | Omschrijving | `Je hele team, tot en met 31 juli.` |
 | Schermafdruk voor de beoordeling | `schermen/koopblad.png` |
 
-Voeg de aankoop bij versie 1.0, onderaan de versiepagina bij
-**In-App Purchases and Subscriptions**. Anders beoordeelt Apple hem niet mee.
+De aankoop is bij versie 1.0 meegestuurd via **Add for Review** (de Draft
+Submission). Een aparte sectie op de versiepagina is er niet.
 
 ## App Privacy
 
@@ -147,3 +147,13 @@ Sleep ze in de volgorde van de nummers.
 |---|---|---|
 | iPhone with Dynamic Island (medium display) | `schermen/iphone/` | 1206 × 2622 |
 | iPad 13" display | `schermen/ipad/` | 2064 × 2752 |
+
+## Versie 1.1: wat is er nieuw
+
+Maak in App Store Connect een nieuwe versie 1.1, kies de nieuwste build en
+plak dit bij **What's New in This Version**.
+
+```
+• Tijdens de wedstrijd van formatie wisselen, in het menu ⋯ onder Formatie. Niemand gaat eraf; de speeltijd blijft kloppen.
+• Per ongeluk het einde van een helft aangetikt? Met de terugknop draai je het terug, en de klok telt door alsof je niet had gedrukt.
+```

@@ -17,11 +17,38 @@ public enum SquadActions {
 		}
 	}
 
+	/** Someone from another team for this match. He goes on the bench and is gone again after the match. */
+	public static func addGuest(
+		_ t: inout AppState, _ naam: String, nieuwId: () -> String = IdGenerator.standaard("p")
+	) {
+		let name = naam.jsTrim()
+		guard !name.isEmpty else { return }
+		t.players.append(Player(id: nieuwId(), name: name, line: .geen, guest: true))
+		if t.match != nil { MatchActions.rebuildBench(&t) }
+	}
+
+	/** Called when a match is over (or dropped): guests do not stay in the squad. */
+	public static func removeGuests(_ t: inout AppState) {
+		t.players.removeAll { $0.guest == true }
+	}
+
 	public static func renamePlayer(_ p: inout Player, _ name: String) {
 		p.name = name.jsTrim()
 	}
 
 	public static func removePlayer(_ t: inout AppState, _ p: Player) {
+		/* In the matches he played, the replay should still put him in his line on the bench. */
+		if p.line != .geen {
+			for i in t.archive.indices where t.archive[i].lines?[p.id] == nil {
+				let a = t.archive[i]
+				let erbij = a.playingTime.contains { $0.id == p.id } || a.absent?.contains(p.id) == true
+					|| a.names?[p.id] != nil || a.lineup?.values.contains(p.id) == true || a.bench?.contains(p.id) == true
+				guard erbij else { continue }
+				var lines = a.lines ?? OrderedDict()
+				lines[p.id] = p.line.rawValue
+				t.archive[i].lines = lines
+			}
+		}
 		t.players = t.players.filter { $0.id != p.id }
 	}
 

@@ -25,10 +25,12 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.blaadje.ios
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.2"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
+        # Niet voor de Mac gemaakt: niet als iPhone-app op een Mac aanbieden.
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         GENERATE_INFOPLIST_FILE: YES
         # Wat niet als losse instelling kan (de link blaadje://) staat in dit bestand; de rest komt hieronder.
         INFOPLIST_FILE: Info-erbij.plist
@@ -62,7 +64,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.blaadje.ios.klok
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.2"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"

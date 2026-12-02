@@ -101,7 +101,7 @@ public func eventText(
 	case .conceded:
 		return "Tegendoelpunt"
 	case .goal:
-		return "Doelpunt"
+		return (g.eigen == true ? "Eigen doelpunt van de tegenstander" : "Doelpunt")
 			+ (g.player.gevuld != nil ? " — " + name(g.player) : "")
 			+ (g.assist.gevuld != nil ? " (assist " + name(g.assist) + ")" : "")
 	case .substitution:
@@ -143,7 +143,7 @@ public func reportText(_ bron: ReportSource, _ players: [Player], _ metWissels: 
 			voor += 1
 			let name = g.player.gevuld != nil ? nameOf(g.player, players, bron.names) : nil
 			let assist = g.assist.gevuld != nil ? nameOf(g.assist, players, bron.names) : nil
-			let maker = name.gevuld != nil && name != "onbekend" ? name! : "doelpunt"
+			let maker = g.eigen == true ? "eigen doelpunt tegenstander" : (name.gevuld != nil && name != "onbekend" ? name! : "doelpunt")
 			regels.append(
 				"\(min)  \(homeFirst(Score(voor, tegen), home).joined(separator: "–"))  \(maker)"
 					+ (assist.gevuld != nil && assist != "onbekend" ? " (assist \(assist!))" : "")

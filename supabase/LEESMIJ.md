@@ -75,7 +75,7 @@ Uitrollen, terugrollen en gegevens terughalen staat in [UITROLLEN.md](../UITROLL
 
 5. Project Settings → API Keys → tabje **Publishable and secret API keys** → de `sb_publishable_...` sleutel. Die staat samen met de project-URL boven in `app/index.html`. Allebei openbaar bedoeld; RLS doet het echte werk.
 
-De ingebouwde mail van Supabase heeft een lage limiet (een paar per uur) en is bedoeld om te testen. Voor jezelf is dat genoeg. Zodra er meer trainers op zitten: Authentication → SMTP Settings met een eigen afzender, anders komen de codes niet aan.
+De inlogmail gaat via Resend (Authentication → SMTP Settings, afzender tjaco@blaadje.app). De gratis Resend heeft een daglimiet; zodra er veel trainers per dag nieuw inloggen, ga je naar een betaald plan. Supabase heeft daarnaast een eigen limiet per uur (Authentication → Rate Limits).
 
 ## Hoe de app het gebruikt
 
@@ -134,3 +134,28 @@ De prijzen staan op één plek, `prijs_kind_cent()` en `prijs_team_cent()`.
 ## Wat er nooit in mag
 
 Namen van kinderen horen bij de trainer, niet in een openbare tabel. Alles hierboven staat achter RLS op `auth.uid()`. Zet dat nooit uit "om even te testen"; maak dan liever een tweede account aan.
+
+## De meldingen: functie `meld`, in Supabase `swift-worker`
+
+De code staat in `functions/meld/`. In Supabase draait hij onder de naam
+**`swift-worker`** (weergavenaam `notify`): het dashboard gaf hem die naam bij het
+aanmaken. Beide aanroepers wijzen daarom naar `/functions/v1/swift-worker`, en niet
+naar `/meld`:
+
+- de trigger `events` op `gebeurtenissen` (aftrap, doelpunt, rust, einde);
+- de klok in `pg_cron` (taak 1, elke minuut, voor de herinneringen in `taken.sql`).
+
+Allebei sturen ze het geheim mee in de header `x-meld-geheim`. Dat moet precies
+gelijk zijn aan het secret `MELD_GEHEIM` van de functie. Het staat nu dus op drie
+plekken (trigger, klok, secret). Wijzig je het, wijzig het dan overal; een
+verkeerd geheim geeft 401 en meldingen blijven stil weg.
+
+Zo controleer je het: Edge Functions → swift-worker → Logs. De klok moet elke
+minuut 200 geven. Een 404 betekent een verkeerde naam in de URL, een 401 een
+verkeerd geheim.
+
+Bekende gaten, nog niet opgelost:
+- Het geheim hoort op één plek te staan.
+- Een aangemaakte functie via het dashboard heet willekeurig. Deploy je met de
+  CLI (`supabase functions deploy meld`), dan krijg je een tweede functie `meld`
+  naast `swift-worker`. Zet dan trigger en klok om en verwijder de oude.

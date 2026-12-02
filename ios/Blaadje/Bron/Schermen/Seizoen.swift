@@ -212,16 +212,18 @@ private struct Bewaard: View {
             // Wie er begon staat nergens opgeslagen, maar is terug te rekenen uit de wissels.
             if !momenten.isEmpty, !bijwerken {
                 let m = momenten[nu]
+                // Van voor een formatiewissel? Dan het veld van toen.
+                let formatie = formatieVoor(m.lineup.keys, voorkeur: a.formation)
                 Section {
                     VeldMetBank {
                         Veld(
-                            formatie: a.formation, opstelling: Lineup(m.lineup.entries.map { ($0.key, Optional($0.value)) }),
+                            formatie: formatie, opstelling: Lineup(m.lineup.entries.map { ($0.key, Optional($0.value)) }),
                             gemarkeerd: Set(m.veranderd), naam: { id in id.map { nameOf($0, app.spelers, a.names) } }
                         )
                     } bank: {
                         Bank(
-                            bank: m.bench, formatie: a.formation,
-                            speler: { id in id.flatMap { id in app.speler(id) ?? a.names?[id].map { Player(id: id, name: $0) } } },
+                            bank: m.bench, formatie: formatie,
+                            speler: { id in id.flatMap { id in app.speler(id) ?? a.names?[id].map { Player(id: id, name: $0, line: FieldLine(rawValue: a.lines?[id] ?? "") ?? .geen) } } },
                             leeg: "Niemand op de bank."
                         ) { _ in }
                     }

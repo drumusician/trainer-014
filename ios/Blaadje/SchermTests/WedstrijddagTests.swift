@@ -436,6 +436,116 @@ final class WedstrijddagTests: XCTestCase {
         XCTAssertFalse(app.buttons["Wissel"].exists, "een gedane stap hoort weg te zijn")
     }
 
+    func testInDeRustAndersGaanStaan() {
+        app.launchArguments = ["-proef-team"]
+        app.launch()
+
+        app.buttons["Nieuwe wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 5))
+        app.buttons["Begin"].tap()
+        XCTAssertTrue(app.buttons["Naar de opstelling"].waitForExistence(timeout: 5))
+        app.buttons["Naar de opstelling"].tap()
+        app.buttons["Naar de wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Aftrap"].waitForExistence(timeout: 5))
+        app.buttons["Aftrap"].tap()
+        app.buttons["Einde 1e helft"].tap()
+
+        // Van 4-3-3 naar de ruit: de middelste zakt, de rechtsbuiten komt erachter.
+        app.buttons["Meer opties"].tap()
+        let formatie = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Formatie")).firstMatch
+        XCTAssertTrue(formatie.waitForExistence(timeout: 5))
+        beeld("f1-menu")
+        formatie.tap()
+        let ruit = app.buttons["4-4-2 diamond"]
+        XCTAssertTrue(ruit.waitForExistence(timeout: 5))
+        beeld("f2-keuze")
+        ruit.tap()
+        XCTAssertTrue(app.buttons["10: Ruben"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["VM: Jesse"].exists)
+        XCTAssertTrue(app.buttons["Bank: Stijn"].exists, "niemand gaat eraf")
+        beeld("f3-ruit")
+
+        // Eén tik terug.
+        app.buttons["Formatiewissel terugdraaien"].tap()
+        XCTAssertTrue(app.buttons["RB: Ruben"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["10: Ruben"].exists)
+    }
+
+    func testPerOngelukDeHelftBeeindigd() {
+        app.launchArguments = ["-proef-team"]
+        app.launch()
+
+        app.buttons["Nieuwe wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 5))
+        app.buttons["Begin"].tap()
+        XCTAssertTrue(app.buttons["Naar de opstelling"].waitForExistence(timeout: 5))
+        app.buttons["Naar de opstelling"].tap()
+        app.buttons["Naar de wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Aftrap"].waitForExistence(timeout: 5))
+        app.buttons["Aftrap"].tap()
+        app.buttons["Einde 1e helft"].tap()
+
+        // De klok weer aangezet, en dan pas gezien dat het te vroeg was.
+        app.buttons["Start 2e helft"].tap()
+        XCTAssertTrue(app.buttons["Pauze"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Einde 1e helft"].exists)
+        app.buttons["Einde 1e helft terugdraaien"].tap()
+        let ja = app.buttons["Terugdraaien"]
+        XCTAssertTrue(ja.waitForExistence(timeout: 5), "eerst even vragen")
+        beeld("h1-vraag")
+        ja.tap()
+        XCTAssertTrue(app.buttons["Einde 1e helft"].waitForExistence(timeout: 5), "de eerste helft loopt weer")
+        XCTAssertTrue(app.buttons["Pauze"].exists)
+        beeld("h2-terug")
+    }
+
+    func testEigenDoelpuntVanDeTegenstander() {
+        app.launchArguments = ["-proef-team"]
+        app.launch()
+
+        app.buttons["Nieuwe wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 5))
+        app.buttons["Begin"].tap()
+        XCTAssertTrue(app.buttons["Naar de opstelling"].waitForExistence(timeout: 5))
+        app.buttons["Naar de opstelling"].tap()
+        app.buttons["Naar de wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Aftrap"].waitForExistence(timeout: 5))
+        app.buttons["Aftrap"].tap()
+
+        app.buttons["Doelpunt"].tap()
+        let eigen = app.buttons["Eigen doelpunt tegenstander"]
+        XCTAssertTrue(eigen.waitForExistence(timeout: 5))
+        beeld("e1-kiezen")
+        eigen.tap()
+        XCTAssertFalse(app.buttons["Geen assist"].exists, "bij een eigen doelpunt is er geen maker en dus ook geen assist")
+        XCTAssertTrue(app.buttons["Eigen doelpunt terugdraaien"].waitForExistence(timeout: 5))
+        beeld("e2-gescoord")
+    }
+
+    func testInvallerVanEenAnderTeam() {
+        app.launchArguments = ["-proef-team"]
+        app.launch()
+
+        app.buttons["Nieuwe wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 5))
+        app.buttons["Begin"].tap()
+        XCTAssertTrue(app.buttons["Naar de opstelling"].waitForExistence(timeout: 5))
+        app.buttons["Naar de opstelling"].tap()
+        app.buttons["Naar de wedstrijd"].tap()
+        XCTAssertTrue(app.buttons["Aftrap"].waitForExistence(timeout: 5))
+        app.buttons["Aftrap"].tap()
+
+        app.buttons["Meer opties"].tap()
+        app.buttons["Invaller van een ander team"].tap()
+        let naam = app.textFields["Naam"]
+        XCTAssertTrue(naam.waitForExistence(timeout: 5))
+        naam.typeText("Jens")
+        beeld("g1-naam")
+        app.buttons["Erbij"].tap()
+        XCTAssertTrue(app.staticTexts["Jens"].waitForExistence(timeout: 5), "hij staat op de bank")
+        beeld("g2-op-de-bank")
+    }
+
     func testEenNieuwTeamOpzetten() {
         app.launchArguments = ["-proef-leeg"]
         app.launch()

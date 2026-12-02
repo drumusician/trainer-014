@@ -141,16 +141,20 @@ public enum SyncModel {
 		for p in t.players {
 			let id = m(p.id)
 			guard bekend.insert(id).inserted else { continue }
-			zet("spelers", id, [
+			var kolommen: [String: Cel] = [
 				"team_id": .tekst(team), "naam": .tekst(knip(p.name, 60, anders: "?")),
 				"linie": .tekst(p.line.rawValue), "keept": ja(p.keeper == true), "weg": .leeg,
-			])
+			]
+			if p.guest == true { kolommen["gast"] = .getal(1) }
+			zet("spelers", id, kolommen)
 		}
 		var vroeger = OrderedDict<String>()
+		var vroegerLinie: [String: String] = [:]
 		func noem(_ id: String?, _ naam: String?) {
 			guard let id = id.gevuld else { return }
 			let u = m(id)
 			if bekend.contains(u) { return }
+			for a in t.archive { if let l = a.lines?[id].gevuld { vroegerLinie[u] = l; break } }
 			if let naam = naam.gevuld { vroeger[u] = naam } else if vroeger[u] == nil { vroeger[u] = "Oud-speler" }
 		}
 		for a in t.archive {
@@ -170,7 +174,7 @@ public enum SyncModel {
 		for (id, naam) in vroeger.entries {
 			zet("spelers", id, [
 				"team_id": .tekst(team), "naam": .tekst(knip(naam, 60, anders: "Oud-speler")),
-				"linie": .tekst(""), "keept": ja(false), "weg": .tekst(nu),
+				"linie": .tekst(vroegerLinie[id] ?? ""), "keept": ja(false), "weg": .tekst(nu),
 			])
 		}
 
@@ -178,7 +182,7 @@ public enum SyncModel {
 			var gezien: [String: Int] = [:]
 			for g in events {
 				let ruil = g.type == .swap
-				let kolommen: [String: Cel] = [
+				var kolommen: [String: Cel] = [
 					"team_id": .tekst(team), "wedstrijd_id": .tekst(wid),
 					"soort": .tekst(soort(g.type)),
 					"t": .getal(max(0, Int(g.t.rounded()))),
@@ -191,6 +195,8 @@ public enum SyncModel {
 					"positie_b": tekst(g.positionB.map { knip($0, 10) }),
 					"speler_b": ref(g.playerB),
 				]
+				/* Alleen bij een eigen doelpunt, anders krijgen oude rijen een ander kenmerk. */
+				if g.eigen == true { kolommen["eigen"] = .getal(1) }
 				/* Het kenmerk volgt uit de inhoud. Een gebeurtenis kun je op de
 				   server niet wijzigen, alleen erbij zetten en weghalen; verandert
 				   er iets (een assist erbij), dan is het een andere rij. */
@@ -210,6 +216,7 @@ public enum SyncModel {
 			klok["running"] = .bool(w.running)
 			klok["part"] = .number(Double(w.part))
 			klok["inBreak"] = .bool(w.inBreak)
+			if let sinds = w.breakSince { klok["breakSince"] = .number(sinds) }
 			klok["finished"] = .bool(w.finished)
 			klok.zet("keptBy", w.keptBy)
 			if w.fromProgram == true { klok["uitProgramma"] = .bool(true) }
@@ -460,8 +467,13 @@ public enum SyncModel {
 		t.players = spelers.filter { s($0, "weg").gevuld == nil }.map { r in
 			Player(
 				id: s(r, "id") ?? "", name: s(r, "naam") ?? "",
-				line: FieldLine(rawValue: s(r, "linie") ?? "") ?? .geen, keeper: ja(r, "keept") ? true : nil
+				line: FieldLine(rawValue: s(r, "linie") ?? "") ?? .geen, keeper: ja(r, "keept") ? true : nil,
+				guest: ja(r, "gast") ? true : nil
 			)
+		}
+		var vroegereLinie: [String: String] = [:]
+		for r in spelers where s(r, "weg").gevuld != nil {
+			if let id = s(r, "id"), let l = s(r, "linie").gevuld { vroegereLinie[id] = l }
 		}
 		var plekInSelectie: [String: Int] = [:]
 		for (i, p) in t.players.enumerated() { plekInSelectie[p.id] = i }
@@ -487,7 +499,8 @@ public enum SyncModel {
 					position: ruil ? nil : s(r, "positie"),
 					positionA: ruil ? s(r, "positie") : nil, positionB: s(r, "positie_b"),
 					playerA: ruil ? s(r, "speler") : nil, playerB: s(r, "speler_b"),
-					part: r["deel"]?.getal
+					part: r["deel"]?.getal,
+					eigen: type == .goal && ja(r, "eigen") ? true : nil
 				)
 			}
 		}
@@ -521,6 +534,7 @@ public enum SyncModel {
 				time: s(r, "aanvang"),
 				fromProgram: klok.bool("uitProgramma") == true ? true : nil
 			)
+			t.match?.breakSince = klok.num("breakSince")
 			if var w = t.match {
 				MatchActions.zonderAfwezigen(&w)
 				t.match = w
@@ -565,7 +579,7 @@ public enum SyncModel {
 			.map { r in
 				let wid = s(r, "id") ?? ""
 				let ws = (perWedstrijd[wid] ?? []).sorted(by: opSelectie)
-				return ArchivedMatch(
+				var uit = ArchivedMatch(
 					date: s(r, "datum") ?? "", opponent: s(r, "tegenstander") ?? "", home: ja(r, "thuis"),
 					score: Score(n(r, "doelpunten_voor"), n(r, "doelpunten_tegen")),
 					formation: s(r, "formatie") ?? "", duration: Double(n(r, "duur")),
@@ -584,6 +598,12 @@ public enum SyncModel {
 					bench: json(r, "bank")?.arrayValue?.compactMap(\.stringValue),
 					id: wid
 				)
+				var lines = OrderedDict<String>()
+				for (id, naam) in (uit.names ?? OrderedDict()).entries where vroegereLinie[id] != nil && !naam.isEmpty {
+					lines[id] = vroegereLinie[id]
+				}
+				if !lines.isEmpty { uit.lines = lines }
+				return uit
 			}
 
 		let perTraining = Dictionary(grouping: rijen("training_spelers")) { s($0, "training_id") ?? "" }

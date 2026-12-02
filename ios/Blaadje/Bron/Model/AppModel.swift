@@ -143,6 +143,11 @@ final class AppModel {
         bewaar()
     }
 
+    func voegGastToe(_ naam: String) {
+        SquadActions.addGuest(&toestand, naam, nieuwId: AppModel.nieuwKenmerk)
+        bewaar()
+    }
+
     func hernoem(_ id: String, _ naam: String) {
         guard let i = toestand.players.firstIndex(where: { $0.id == id }) else { return }
         SquadActions.renamePlayer(&toestand.players[i], naam)
@@ -272,8 +277,15 @@ final class AppModel {
         bewaar()
     }
 
-    func doelpunt(_ id: String?) {
-        MatchEventActions.goal(&toestand.match, nu: nu, spelerId: id)
+    /// Tijdens de wedstrijd anders gaan staan. Alleen deze wedstrijd; het team houdt zijn formatie.
+    func wisselFormatie(_ formatie: String) {
+        guard MatchEventActions.wisselFormatie(&toestand.match, nu: nu, naar: formatie) else { return }
+        gekozenPlek = nil
+        bewaar()
+    }
+
+    func doelpunt(_ id: String?, eigen: Bool = false) {
+        MatchEventActions.goal(&toestand.match, nu: nu, spelerId: id, eigen: eigen)
         bewaar()
     }
 
@@ -288,6 +300,8 @@ final class AppModel {
 
     func draaiTerug() {
         guard MatchEventActions.undoLast(&toestand.match) else { return }
+        // Na het terugdraaien van een helft loopt de klok weer.
+        nu = echtNu
         gekozenPlek = nil
         bewaar()
     }
